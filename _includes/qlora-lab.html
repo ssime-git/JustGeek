@@ -1,0 +1,88 @@
+<div class="ft-lab" data-lab="{{ include.mode }}">
+<style>
+.ft-lab{margin:1.6rem 0;padding:clamp(14px,4vw,28px);border:1px solid #476164;border-radius:16px;background:#10252c;color:#f4f4e9;font:16px/1.5 system-ui}
+.ft-lab .ft-label{font:600 .78rem monospace;color:#85e4c2;letter-spacing:.1em;text-transform:uppercase}
+.ft-lab label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 6px}
+.ft-lab input{accent-color:#83edc4;min-height:28px;max-width:100%;margin:0}
+.ft-lab input[type=range]{width:100%;cursor:pointer}
+.ft-lab small,.ft-lab output{display:block;color:#ccdedf}
+.ft-lab output{border-top:1px solid #406068;margin-top:18px;padding-top:14px;font-variant-numeric:tabular-nums}
+.ft-lab strong{color:#ffdc94;font:600 1rem monospace}
+.ft-lab svg{width:100%;display:block;margin:10px 0}
+.ft-lab .ft-bar{height:13px;border-radius:3px;background:#31494e;overflow:hidden;margin:6px 0 14px}
+.ft-lab .ft-bar i{display:block;height:100%;background:#83edc4}
+</style>
+{% if include.mode == 'rank' %}
+<div class="ft-label">01 / Paramètres entraînables</div>
+<label for="ft-rank">Rang de LoRA <strong id="ft-r"></strong></label>
+<input id="ft-rank" type="range" min="0" max="9" value="3">
+<small>Couche complète · 1 048 576 paramètres</small>
+<div class="ft-bar"><i style="width:100%;background:#ffdc94"></i></div>
+<small>Deux matrices LoRA · même échelle</small>
+<div class="ft-bar"><i id="ft-share"></i></div>
+{% elsif include.mode == 'bits' %}
+<div class="ft-label">02 / Arrondir un poids</div>
+<label for="ft-weight">Poids initial <strong id="ft-w"></strong></label>
+<input id="ft-weight" type="range" min="-1" max="1" step="0.01" value="0.37">
+<label for="ft-bits">Précision <strong id="ft-b"></strong></label>
+<input id="ft-bits" type="range" min="2" max="5" value="4">
+<svg viewBox="0 0 340 78" aria-hidden="true">
+<path d="M12 38H328" stroke="#799499"/>
+<path id="ft-levels" stroke="#cfe2e2" stroke-width="1.5"/>
+<line id="ft-delta" y1="18" y2="59" stroke="#f4f4e9" stroke-dasharray="3 3"/>
+<circle id="ft-original" cy="18" r="6" fill="#ffdc94"/>
+<rect id="ft-rounded" y="53" width="12" height="12" rx="2" fill="#83edc4"/>
+</svg>
+<small>● Poids initial en haut · ■ Valeur stockée en bas · Axe de −1 à +1</small>
+{% else %}
+<div class="ft-label">03 / Budget GPU en dollars</div>
+<label for="ft-time">Minutes facturées par session <strong id="ft-min"></strong></label>
+<input id="ft-time" type="range" min="1" max="120" value="45">
+<label for="ft-count">Nombre de sessions <strong id="ft-n"></strong></label>
+<input id="ft-count" type="range" min="1" max="60" value="30">
+<label for="ft-rate">Tarif horaire en dollars <strong id="ft-hour"></strong></label>
+<input id="ft-rate" type="range" min="0.05" max="2" value="0.40" step="0.05">
+{% endif %}
+<output aria-live="polite"></output>
+<noscript>Active JavaScript pour manipuler les curseurs. Les calculs sont détaillés dans le texte.</noscript>
+<script>
+(() => {
+  const box = document.currentScript.closest('.ft-lab');
+  const el = key => box.querySelector('#ft-' + key);
+  const val = key => Number(el(key).value);
+  const fmt = (n, digits=0) => n.toLocaleString('fr-FR', {minimumFractionDigits:digits,maximumFractionDigits:digits});
+  function render() {
+    let result;
+    if (box.dataset.lab === 'rank') {
+      const r = 2 ** val('rank'), count = 2048 * r;
+      el('r').textContent = r;
+      el('rank').setAttribute('aria-valuetext', 'Rang ' + r);
+      el('share').style.width = (100*r/512) + '%';
+      result = fmt(count) + ' paramètres · ' + fmt(100*r/512,2) + ' % de la couche complète. ' +
+        (r === 512 ? 'À ce rang, le gain disparaît.' : 'Le nombre de paramètres est divisé par ' + 512/r + '.');
+    } else if (box.dataset.lab === 'bits') {
+      const w = val('weight'), bits = val('bits'), last = 2**bits - 1;
+      const q = 2 * Math.round((w+1)*last/2)/last - 1;
+      const x = v => 12 + 158*(v+1);
+      el('w').textContent = fmt(w,2);
+      el('b').textContent = bits + ' bits';
+      el('levels').setAttribute('d', Array.from({length:last+1},(_,i)=>'M'+x(2*i/last-1)+' 32v12').join(' '));
+      el('original').setAttribute('cx',x(w));
+      el('rounded').setAttribute('x',x(q)-6);
+      el('delta').setAttribute('x1',x(w));
+      el('delta').setAttribute('x2',x(q));
+      result = (last+1) + ' niveaux · poids reconstruit ' + fmt(q,4) + ' · erreur absolue ' + fmt(Math.abs(q-w),4);
+    } else {
+      const t=val('time'), n=val('count'), rate=val('rate'), cost=t*rate/60;
+      el('min').textContent=t;
+      el('n').textContent=n;
+      el('hour').textContent=fmt(rate,2);
+      result=fmt(cost,3) + ' $ par session · ' + fmt(n*cost,2) + ' $ au total, hors stockage et taxes.';
+    }
+    box.querySelector('output').textContent = result;
+  }
+  box.addEventListener('input',render);
+  render();
+})();
+</script>
+</div>
