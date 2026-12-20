@@ -88,7 +88,8 @@ class RAGSystem {
             this.updateStatus('⏳ Chargement de Transformers.js (25MB)...', 'loading');
 
             // Load the embedding model directly
-            const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1');
+            const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.1');
+            env.allowLocalModels = false; // no /models/ on this site: fetch from the Hugging Face Hub directly
             this.pipeline = await pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2');
 
             this.updateStatus('⏳ Analyse et chunking de l\'article...', 'loading');

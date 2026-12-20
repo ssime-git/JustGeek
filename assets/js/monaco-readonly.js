@@ -31,7 +31,9 @@
   };
 
   function color(name, fallback) {
-    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+    // Tokens live on <body> (light/dark palettes), not on :root.
+    const value = getComputedStyle(document.body).getPropertyValue(name).trim();
+    return value && value !== 'transparent' ? value : fallback;
   }
 
   function detectLanguage(block) {
@@ -61,15 +63,28 @@
     });
   }
 
+  // Monaco token rules want bare hex ("D7261E").
+  function hex(value) {
+    return value.replace('#', '').slice(0, 6);
+  }
+
   function defineTheme(monaco) {
     const dark = document.body.classList.contains('dark-mode');
-    const background = color('--code-bg', dark ? '#141519' : '#f1efe7');
+    const background = color('--panel', dark ? '#1A1818' : '#ECE9E2');
     const foreground = color('--ink', dark ? '#e7e4da' : '#202124');
 
     monaco.editor.defineTheme('justgeek-readonly', {
       base: dark ? 'vs-dark' : 'vs',
       inherit: true,
-      rules: [],
+      rules: [
+        { token: 'comment', foreground: hex(color('--c', '#8E8A82')), fontStyle: 'italic' },
+        { token: 'keyword', foreground: hex(color('--accent', '#D7261E')) },
+        { token: 'string', foreground: hex(color('--soft', '#55524C')) },
+        { token: 'number', foreground: hex(color('--accent', '#D7261E')) },
+        { token: 'delimiter', foreground: hex(color('--faint', '#8E8A82')) },
+        { token: 'identifier', foreground: hex(foreground) },
+        { token: 'type', foreground: hex(foreground) },
+      ],
       colors: {
         'editor.background': background,
         'editor.foreground': foreground,
@@ -80,6 +95,8 @@
         'editorCursor.foreground': color('--accent', '#e45f35'),
         'editor.selectionBackground': color('--accent-bg', '#e45f3530'),
         'editorIndentGuide.background1': color('--code-line', '#d8d5cc'),
+        // Belt and braces: neutral bracket colours even if pair colorization kicks in.
+        ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`editorBracketHighlight.foreground${i}`, foreground])),
       },
     });
   }
@@ -110,9 +127,10 @@
       renderLineHighlight: 'none',
       roundedSelection: false,
       overviewRulerLanes: 0,
+      guides: { indentation: false },
       hideCursorInOverviewRuler: true,
       lineHeight,
-      fontFamily: 'IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace',
+      fontFamily: 'Geist Mono, IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, monospace',
       fontSize: 14,
       wordWrap: 'off',
       automaticLayout: true,
@@ -120,24 +138,80 @@
       scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 },
     });
 
+    editor.getModel()?.updateOptions({ bracketColorizationOptions: { enabled: false, independentColorPoolPerBracketType: false } });
     fallback.hidden = true;
     fallback.dataset.monacoEnhanced = 'true';
     host.addEventListener('monaco-dispose', () => editor.dispose(), { once: true });
   }
 
+  // Pyodide cells: swap the <textarea> for a Monaco editor, keep the textarea
+  // as the source of truth that pyodide-runner.js reads on "Exécuter".
+  function createCellEditor(monaco, textarea) {
+    if (textarea.dataset.monacoEnhanced) return;
+    const readOnly = textarea.hasAttribute('readonly');
+    const value = textarea.value.replace(/^\n/, '').replace(/\n+$/, '');
+    const lineHeight = 21;
+    const lines = Math.max(value.split('\n').length, 3);
+
+    const host = document.createElement('div');
+    host.className = 'monaco-cell-editor';
+    host.style.height = `${Math.min(lines * lineHeight + 40, 480)}px`;
+    textarea.before(host);
+
+    const editor = monaco.editor.create(host, {
+      value,
+      language: 'python',
+      theme: 'justgeek-readonly',
+      readOnly,
+      domReadOnly: readOnly,
+      minimap: { enabled: false },
+      lineNumbers: 'on',
+      lineNumbersMinChars: 3,
+      glyphMargin: false,
+      folding: false,
+      scrollBeyondLastLine: false,
+      renderLineHighlight: readOnly ? 'none' : 'line',
+      overviewRulerLanes: 0,
+      guides: { indentation: false },
+      hideCursorInOverviewRuler: true,
+      lineHeight,
+      fontFamily: 'Geist Mono, ui-monospace, SFMono-Regular, Menlo, monospace',
+      fontSize: 13.5,
+      tabSize: 4,
+      wordWrap: 'off',
+      automaticLayout: true,
+      padding: { top: 14, bottom: 14 },
+      scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8, alwaysConsumeMouseWheel: false },
+    });
+
+    editor.getModel()?.updateOptions({ bracketColorizationOptions: { enabled: false, independentColorPoolPerBracketType: false } });
+    editor.onDidChangeModelContent(() => { textarea.value = editor.getValue(); });
+    textarea.hidden = true;
+    textarea.dataset.monacoEnhanced = 'true';
+  }
+
   async function enhanceCodeBlocks() {
     if (!window.matchMedia('(min-width: 768px)').matches) return;
     const fallbacks = [...document.querySelectorAll('.highlight')].filter((block) => block.querySelector('pre'));
-    if (!fallbacks.length) return;
+    const cells = [...document.querySelectorAll('.pyodide-cell textarea.pyodide-code')];
+    if (!fallbacks.length && !cells.length) return;
 
     try {
       const monaco = await loadMonaco();
       defineTheme(monaco);
       fallbacks.forEach((fallback) => createEditor(monaco, fallback));
+      cells.forEach((textarea) => createCellEditor(monaco, textarea));
+
+      // Follow the light/dark toggle.
+      new MutationObserver(() => {
+        defineTheme(monaco);
+        monaco.editor.setTheme('justgeek-readonly');
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     } catch {
-      // Le HTML Rouge visible reste le repli en cas de CDN indisponible.
+      // Le HTML Rouge / le textarea visibles restent le repli en cas de CDN indisponible.
     }
   }
 
-  enhanceCodeBlocks();
+  // Resolves once Monaco is done (or skipped); pyodide-runner.js waits on it.
+  window.jgMonacoReady = enhanceCodeBlocks();
 })();

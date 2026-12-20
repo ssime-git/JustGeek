@@ -1,43 +1,60 @@
 (function () {
+  const PYODIDE_VERSION = '0.24.1';
+  const INDEX_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('Failed to load Pyodide runtime.'));
+      document.head.appendChild(script);
+    });
+  }
+
+  // Shared Pyodide boot (used by the cells below and by transformer-demo.js).
+  // Monaco installs a global AMD `define`. Pyodide's UMD bundles (pyodide.js and
+  // its error-stack-parser → "stackframe") would register through it and fetch
+  // stackframe.js from this site, so `define` is parked from the moment
+  // pyodide.js is injected until loadPyodide() resolves. We first wait for
+  // Monaco to finish loading so its own modules never see `define` missing.
+  let runtimePromise = null;
+  window.jgLoadPyodide = function jgLoadPyodide() {
+    if (!runtimePromise) {
+      runtimePromise = (async () => {
+        await Promise.resolve(window.jgMonacoReady).catch(() => {});
+        const amdDefine = globalThis.define;
+        globalThis.define = undefined;
+        try {
+          if (typeof globalThis.loadPyodide !== 'function') {
+            await loadScript(`${INDEX_URL}pyodide.js`);
+          }
+          return await globalThis.loadPyodide({ indexURL: INDEX_URL });
+        } finally {
+          globalThis.define = amdDefine;
+        }
+      })();
+      runtimePromise.catch(() => { runtimePromise = null; });
+    }
+    return runtimePromise;
+  };
+
   const cells = document.querySelectorAll('.pyodide-cell');
   if (!cells.length) {
     return;
   }
 
-  const PYODIDE_VERSION = '0.24.1';
-  const INDEX_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
   let pyodidePromise = null;
-  let packagesLoaded = false;
 
   function ensurePyodideLoaded() {
     if (!pyodidePromise) {
-      pyodidePromise = new Promise((resolve, reject) => {
-        const start = async () => {
-          try {
-            const pyodide = await globalThis.loadPyodide({ indexURL: INDEX_URL });
-            // Load NumPy and matplotlib automatically
-            await pyodide.loadPackage(['numpy', 'matplotlib']);
-            packagesLoaded = true;
-            resolve(pyodide);
-          } catch (error) {
-            reject(error);
-          }
-        };
-
-        if (globalThis.loadPyodide) {
-          start();
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = `${INDEX_URL}pyodide.js`;
-        script.async = true;
-        script.onload = start;
-        script.onerror = () => reject(new Error('Failed to load Pyodide runtime.'));
-        document.head.appendChild(script);
+      pyodidePromise = window.jgLoadPyodide().then(async (pyodide) => {
+        // Load NumPy and matplotlib automatically
+        await pyodide.loadPackage(['numpy', 'matplotlib']);
+        return pyodide;
       });
+      pyodidePromise.catch(() => { pyodidePromise = null; });
     }
-
     return pyodidePromise;
   }
 
@@ -76,7 +93,51 @@
     outputEl.appendChild(img);
   }
 
-  cells.forEach((cell) => {
+  // Terminal chrome: a title bar above the output, prompt + exit code lines inside it.
+  function setupTerminal(cell, outputEl, statusEl, fileName) {
+    if (outputEl.closest('.pyodide-term')) return;
+    const term = document.createElement('div');
+    term.className = 'pyodide-term';
+    const bar = document.createElement('div');
+    bar.className = 'pyodide-term-bar';
+    const title = document.createElement('span');
+    title.className = 'pyodide-term-title';
+    title.textContent = `zsh — python3 ${fileName}`;
+    bar.appendChild(title);
+    if (statusEl) bar.appendChild(statusEl);
+    outputEl.before(term);
+    term.appendChild(bar);
+    term.appendChild(outputEl);
+  }
+
+  function appendPrompt(outputEl, command) {
+    const line = document.createElement('span');
+    line.className = 'pyodide-output-line pyodide-prompt';
+    const sign = document.createElement('span');
+    sign.className = 'pyodide-prompt-sign';
+    sign.textContent = '$ ';
+    line.appendChild(sign);
+    if (command) {
+      line.appendChild(document.createTextNode(command));
+    } else {
+      const cursor = document.createElement('span');
+      cursor.className = 'pyodide-cursor';
+      cursor.setAttribute('aria-hidden', 'true');
+      line.appendChild(cursor);
+    }
+    outputEl.appendChild(line);
+  }
+
+  function appendExit(outputEl, code) {
+    const line = document.createElement('span');
+    line.className = `pyodide-output-line pyodide-exit${code ? ' error' : ''}`;
+    line.textContent = `[process exited with code ${code}]`;
+    outputEl.appendChild(line);
+    appendPrompt(outputEl);
+    outputEl.scrollTop = outputEl.scrollHeight;
+  }
+
+  cells.forEach((cell, index) => {
     const textarea = cell.querySelector('textarea.pyodide-code');
     const runButton = cell.querySelector('[data-pyodide-action="run"]');
     const clearButton = cell.querySelector('[data-pyodide-action="clear"]');
@@ -87,15 +148,19 @@
       return;
     }
 
+    const fileName = `${(cell.id || `cell-${index + 1}`).replace(/-/g, '_')}.py`;
+    setupTerminal(cell, outputEl, statusEl, fileName);
+
     runButton.addEventListener('click', async () => {
-      setStatus(statusEl, 'Loading Pyodide + NumPy + Matplotlib…', 'info');
+      setStatus(statusEl, 'chargement de python…', 'info');
       runButton.disabled = true;
       if (clearButton) clearButton.disabled = true;
       try {
         const pyodide = await ensurePyodideLoaded();
-        setStatus(statusEl, 'Running…', 'info');
+        setStatus(statusEl, 'exécution…', 'info');
 
         clearOutput(outputEl);
+        appendPrompt(outputEl, `python3 ${fileName}`);
         const code = textarea.value;
         pyodide.globals.set('code_to_run', code);
 
@@ -167,12 +232,15 @@ stdout.getvalue(), stderr.getvalue(), success, plot_images
         if (!stdoutText && !stderrText && (!plotImages || plotImages.length === 0)) {
           appendOutput(outputEl, '(no output)', false);
         }
-        setStatus(statusEl, success ? 'Finished' : 'Finished with errors', success ? 'success' : 'error');
+        appendExit(outputEl, success ? 0 : 1);
+        setStatus(statusEl, success ? 'terminé' : 'terminé avec erreurs', success ? 'success' : 'error');
       } catch (error) {
         console.error('Pyodide execution failed', error); // eslint-disable-line no-console
         clearOutput(outputEl);
+        appendPrompt(outputEl, `python3 ${fileName}`);
         appendOutput(outputEl, String(error), true);
-        setStatus(statusEl, 'Execution failed', 'error');
+        appendExit(outputEl, 1);
+        setStatus(statusEl, 'échec', 'error');
       } finally {
         runButton.disabled = false;
         if (clearButton) clearButton.disabled = false;
@@ -182,7 +250,7 @@ stdout.getvalue(), stderr.getvalue(), success, plot_images
     if (clearButton) {
       clearButton.addEventListener('click', () => {
         clearOutput(outputEl);
-        setStatus(statusEl, 'Output cleared', 'info');
+        setStatus(statusEl, 'sortie effacée', 'info');
       });
     }
   });

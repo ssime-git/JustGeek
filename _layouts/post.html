@@ -36,8 +36,10 @@ layout: default
     </div>
 
     <aside class="post-toc" id="post-toc" hidden>
-      <div class="toc-label">// sommaire</div>
-      <ul id="post-toc-list"></ul>
+      <details class="toc-details" open>
+        <summary class="toc-label">// sommaire</summary>
+        <ul id="post-toc-list"></ul>
+      </details>
     </aside>
   </div>
 
@@ -92,6 +94,13 @@ layout: default
     const toc = document.getElementById('post-toc');
     const list = document.getElementById('post-toc-list');
     if (!toc || !list || headings.length < 2) return;
+    const tocDetails = toc.querySelector('details');
+    if (tocDetails) {
+      if (localStorage.getItem('jg-toc') === 'closed') tocDetails.open = false;
+      tocDetails.addEventListener('toggle', () => {
+        localStorage.setItem('jg-toc', tocDetails.open ? 'open' : 'closed');
+      });
+    }
     headings.forEach((h, i) => {
       const li = document.createElement('li');
       const a = document.createElement('a');
