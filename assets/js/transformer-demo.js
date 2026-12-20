@@ -41,15 +41,8 @@ class TransformerDemo {
         this.updateStatus('⏳ Chargement de Pyodide (10MB)...', 'loading');
 
         try {
-            // Load Pyodide script
-            if (!window.loadPyodide) {
-                await this.loadPyodideScript();
-            }
-
-            // Initialize Pyodide
-            this.pyodide = await window.loadPyodide({
-                indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/'
-            });
+            // Shared loader from pyodide-runner.js (handles Monaco's AMD `define`).
+            this.pyodide = await window.jgLoadPyodide();
 
             // Load NumPy
             this.updateStatus('⏳ Chargement de NumPy...', 'loading');
@@ -69,16 +62,6 @@ class TransformerDemo {
             this.updateStatus('❌ Erreur de chargement: ' + error.message, 'error');
             this.isLoading = false;
         }
-    }
-
-    async loadPyodideScript() {
-        return new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = 'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js';
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.appendChild(script);
-        });
     }
 
     async runDemo() {
@@ -361,8 +344,7 @@ json.dumps(result)
                                         ${attention_weights.map((row, i) => `
                                             <div class="matrix-row">
                                                 ${row.map((weight, j) => {
-                                                    const intensity = Math.round(weight * 255);
-                                                    const bgColor = 'rgb(' + (255 - intensity) + ', ' + (255 - intensity) + ', 255)';
+                                                    const bgColor = 'color-mix(in srgb, var(--accent) ' + Math.round(weight * 100) + '%, transparent)';
                                                     return '<div class="matrix-cell" style="background-color: ' + bgColor + '" ' +
                                                            'title="' + tokens[i] + ' → ' + tokens[j] + ': ' + (weight * 100).toFixed(1) + '%">' +
                                                            '<span class="cell-value">' + (weight * 100).toFixed(0) + '%</span>' +

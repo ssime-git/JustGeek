@@ -59,3 +59,8 @@ exclude:
   - vendor/gems/
   - vendor/ruby/
   - README.md
+  - DESIGN-SYSTEM.md
+  - AGENTS.md
+  - ANALYSE-BLOG.md
+  - CLAUDE.md
+  - tests

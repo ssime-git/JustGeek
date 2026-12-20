@@ -1,7 +1,7 @@
 ---
 ---
 
-@import "{{ site.theme }}";
+{% if site.theme %}@import "{{ site.theme }}";{% endif %}
 
 /* ==========================================================================
    JUSTGEEK DARK THEME CUSTOMIZATION

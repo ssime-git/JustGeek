@@ -469,7 +469,7 @@ Complète le code ci-dessous pour ajouter l'outil `read_file` :
 
 <div class="pyodide-cell" id="demo-step5">
   <div class="demo-header">
-    <span class="demo-badge" style="background: #8b5cf6;">Exercice</span>
+    <span class="demo-badge">Exercice</span>
     <span class="demo-title">Ajoute l'outil read_file</span>
   </div>
   <textarea class="pyodide-code" rows="35">

@@ -3,24 +3,21 @@
 /* Hero — refined */
 .codecoach-hero {
   margin: 2rem 0 2.5rem;
-  padding: 2rem 2rem 1.6rem;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--bg-color);
-  border-left: 3px solid var(--text-color);
+  padding: 1.8rem 2rem 1.7rem;
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
 }
 
 .codecoach-kicker {
-  display: inline-block;
+  display: block;
   margin-bottom: 1rem;
-  padding: 0.2rem 0.7rem;
-  color: var(--bg-color);
-  background: var(--text-color);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .24em;
   text-transform: uppercase;
-  border-radius: 4px;
 }
 
 .codecoach-hero p {
@@ -44,7 +41,7 @@
   height: 3px;
   overflow: hidden;
   background: var(--border-color);
-  border-radius: 3px;
+  border-radius: var(--radius);
 }
 
 .codecoach-progress-bar {
@@ -65,8 +62,8 @@
   margin: 2.5rem 0;
   padding: 1.6rem;
   border: 1px solid var(--border-color);
-  border-radius: 16px;
-  background: rgba(143, 150, 206, 0.045);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 4.5%, transparent);
 }
 
 .codecoach-step.is-hidden {
@@ -89,7 +86,7 @@
   margin-top: 1rem;
   padding: 0.6rem 1.2rem;
   border: 1.5px solid var(--text-color);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-color);
   font: inherit;
@@ -112,7 +109,7 @@
   margin: 1.5rem 0;
   padding: 1.25rem;
   border: 1px solid var(--border-color);
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--code-bg);
 }
 
@@ -122,7 +119,7 @@
 }
 
 .codecoach-meme {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.92rem;
   line-height: 1.55;
   white-space: pre-wrap;
@@ -136,7 +133,7 @@
   width: 100%;
   max-height: 420px;
   object-fit: cover;
-  border-radius: 16px;
+  border-radius: var(--radius);
   border: 1px solid var(--border-color);
 }
 
@@ -151,13 +148,13 @@
 .codecoach-code pre {
   overflow-x: auto;
   padding: 1rem;
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.06);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 body.dark-mode .codecoach-architecture pre,
 body.dark-mode .codecoach-code pre {
-  background: rgba(0, 0, 0, 0.25);
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
 .codecoach-exercise label {
@@ -171,7 +168,7 @@ body.dark-mode .codecoach-code pre {
   margin: 0.35rem 0 0.8rem;
   padding: 0.75rem 0.9rem;
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--bg-color);
   color: var(--text-color);
   font: inherit;
@@ -186,7 +183,7 @@ body.dark-mode .codecoach-code pre {
 .codecoach-actions button {
   padding: 0.55rem 1rem;
   border: 1.5px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--bg-color);
   color: var(--text-color);
   font: inherit;
@@ -221,17 +218,17 @@ body.dark-mode .codecoach-code pre {
 .codecoach-result {
   margin-top: 1rem;
   padding: 1rem;
-  border-radius: 12px;
+  border-radius: var(--radius);
   border: 1px solid var(--border-color);
-  background: rgba(80, 250, 123, 0.08);
+  background: color-mix(in srgb, var(--success) 8%, transparent);
 }
 
 .codecoach-result.error {
-  background: rgba(255, 85, 85, 0.1);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
 }
 
 .codecoach-result.loading {
-  background: rgba(143, 150, 206, 0.12);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .codecoach-muted {
@@ -244,7 +241,7 @@ body.dark-mode .codecoach-code pre {
   display: grid;
   gap: 0.45rem;
   margin-bottom: 0.75rem;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.86rem;
 }
 
@@ -255,16 +252,16 @@ body.dark-mode .codecoach-code pre {
 .trace-line {
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: rgba(143, 150, 206, 0.08);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 .trace-line.done {
-  color: #2f9e44;
+  color: var(--success);
 }
 
 body.dark-mode .trace-line.done {
-  color: #50fa7b;
+  color: var(--success);
 }
 
 .trace-line.active {
@@ -290,8 +287,8 @@ body.dark-mode .trace-line.done {
 .codecoach-mini-list > div {
   padding: 1rem;
   border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: rgba(143, 150, 206, 0.06);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 .codecoach-flow {
@@ -306,8 +303,8 @@ body.dark-mode .trace-line.done {
   gap: 1rem;
   padding: 0.8rem 1rem;
   border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: rgba(143, 150, 206, 0.09);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 
 .flow-badge {
@@ -317,10 +314,10 @@ body.dark-mode .trace-line.done {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: var(--link-color);
-  color: white;
-  font-family: 'IBM Plex Mono', monospace;
+  color: var(--on-accent);
+  font-family: var(--font-mono);
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -359,17 +356,17 @@ body.dark-mode .trace-line.done {
 .compare-card {
   padding: 1rem;
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--radius);
 }
 
 .compare-card.bad {
-  background: rgba(255, 85, 85, 0.06);
-  border-color: rgba(255, 85, 85, 0.3);
+  background: color-mix(in srgb, var(--danger) 6%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
 }
 
 .compare-card.good {
-  background: rgba(80, 250, 123, 0.06);
-  border-color: rgba(80, 250, 123, 0.3);
+  background: color-mix(in srgb, var(--success) 6%, transparent);
+  border-color: color-mix(in srgb, var(--success) 30%, transparent);
 }
 
 .compare-label {
@@ -381,11 +378,11 @@ body.dark-mode .trace-line.done {
   letter-spacing: 0.08em;
 }
 
-.compare-card.bad .compare-label { color: #ff5555; }
-.compare-card.good .compare-label { color: #50fa7b; }
+.compare-card.bad .compare-label { color: var(--danger); }
+.compare-card.good .compare-label { color: var(--success); }
 
-body.dark-mode .compare-card.bad .compare-label { color: #ff7070; }
-body.dark-mode .compare-card.good .compare-label { color: #50fa7b; }
+body.dark-mode .compare-card.bad .compare-label { color: var(--danger); }
+body.dark-mode .compare-card.good .compare-label { color: var(--success); }
 
 .compare-card p {
   margin: 0;
@@ -412,7 +409,7 @@ body.dark-mode .compare-card.good .compare-label { color: #50fa7b; }
 .js-cell {
   margin: 1.5rem 0;
   border: 1px solid var(--border-color);
-  border-radius: 14px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -421,16 +418,16 @@ body.dark-mode .compare-card.good .compare-label { color: #50fa7b; }
   align-items: center;
   gap: 0.6rem;
   padding: 0.5rem 0.85rem;
-  background: rgba(143, 150, 206, 0.08);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   border-bottom: 1px solid var(--border-color);
 }
 
 .js-cell-badge {
   padding: 0.15rem 0.5rem;
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--link-color);
-  color: white;
-  font-family: 'IBM Plex Mono', monospace;
+  color: var(--on-accent);
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -444,7 +441,7 @@ body.dark-mode .compare-card.good .compare-label { color: #50fa7b; }
   margin: 0;
   padding: 1rem 1.1rem;
   background: var(--code-bg);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.88rem;
   line-height: 1.65;
   overflow-x: auto;
@@ -454,13 +451,13 @@ body.dark-mode .compare-card.good .compare-label { color: #50fa7b; }
 .js-cell-controls {
   padding: 0.6rem 0.85rem;
   border-top: 1px solid var(--border-color);
-  background: rgba(143, 150, 206, 0.04);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 .js-cell-controls button {
   padding: 0.45rem 1rem;
   border: 1.5px solid var(--text-color);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--text-color);
   color: var(--bg-color);
   font: inherit;
@@ -483,7 +480,7 @@ body.dark-mode .compare-card.good .compare-label { color: #50fa7b; }
 
 .js-cell-output {
   padding: 0.75rem 1rem;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.87rem;
   border-top: 1px solid var(--border-color);
   background: var(--code-bg);
@@ -492,8 +489,8 @@ body.dark-mode .compare-card.good .compare-label { color: #50fa7b; }
 .js-cell-output.running { opacity: 0.6; }
 
 .js-cell-output.error {
-  color: #ff5555;
-  background: rgba(255, 85, 85, 0.06);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 6%, transparent);
 }
 
 .out-line {
@@ -503,7 +500,7 @@ body.dark-mode .compare-card.good .compare-label { color: #50fa7b; }
 
 .out-line.muted { opacity: 0.65; }
 
-.out-line strong { color: #ff5555; }
+.out-line strong { color: var(--danger); }
 
 /* Question révélée après exécution */
 .js-cell-question {
@@ -545,7 +542,7 @@ body.dark-mode .compare-card.good .compare-label { color: #50fa7b; }
 }
 
 .thinking-reasoning {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.8rem;
   line-height: 1.55;
   opacity: 0.55;
@@ -553,7 +550,7 @@ body.dark-mode .compare-card.good .compare-label { color: #50fa7b; }
   max-height: 160px;
   overflow-y: auto;
   padding: 0.4rem 0;
-  border-left: 2px solid var(--border-color);
+  border-left: 1px solid var(--border-color);
   padding-left: 0.65rem;
   margin: 0.3rem 0;
   animation: reasoningReveal 0.25s ease both;
@@ -567,7 +564,7 @@ body.dark-mode .compare-card.good .compare-label { color: #50fa7b; }
 .thinking-bar {
   height: 2px;
   background: var(--border-color);
-  border-radius: 2px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
