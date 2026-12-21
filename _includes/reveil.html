@@ -1,0 +1,56 @@
+<section class="jg-clock" aria-label="Expérience avec un modèle à un seul poids">
+<style>
+.jg-clock{background:#10232b;color:#f8f6e9;padding:clamp(16px,4vw,30px);margin:2em auto;border-radius:20px;font:16px/1.5 system-ui;max-width:680px}
+.jg-clock .jc-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 13px monospace;color:#a6eadb;letter-spacing:.04em}
+.jg-clock .jc-row{margin:1.4em 0}
+.jg-clock .jc-track{background:#91e4cd;border-radius:6px;position:relative;overflow:hidden;height:14px;margin:9px 0}
+.jg-clock .jc-track:after{content:"";position:absolute;left:50%;inset-block:0;border-left:2px solid #10232b}
+.jg-clock .jc-track div{background:#ffc677;height:100%}
+.jg-clock .jc-score{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px;font-variant-numeric:tabular-nums}
+.jg-clock .jc-score span:first-child{color:#ffc677}
+.jg-clock .jc-score span:last-child{color:#91e4cd}
+.jg-clock button{font:600 15px system-ui;border-radius:9px;padding:12px 14px;cursor:pointer;background:#91e4cd;color:#10232b;border:1px solid #91e4cd;margin:0 6px 6px 0}
+.jg-clock button+button{background:transparent;color:#e1f3eb}
+.jg-clock button:focus-visible{outline:3px solid #ffc677;outline-offset:3px}
+.jg-clock button:disabled{opacity:.55;cursor:default}
+.jg-clock output{display:block;color:#f8f6e9;margin-top:12px;line-height:1.5}
+</style>
+<div class="jc-meta"><span>07:00 / LE RÉVEIL</span><span data-state></span></div>
+<div class="jc-row">A · « Mon réveil est déjà réglé pour sept heures ? »<div class="jc-track"><div></div></div><div class="jc-score"><span></span><span></span></div></div>
+<div class="jc-row">B · « Tu peux me réveiller à sept heures ? »<div class="jc-track"><div></div></div><div class="jc-score"><span></span><span></span></div></div>
+<div class="jc-row">C · « Réveille-moi à sept heures. »<div class="jc-track"><div></div></div><div class="jc-score"><span></span><span></span></div></div>
+<button type="button">Apprendre que A signifie « consulter »</button>
+<button type="button">Recommencer</button>
+<output aria-live="polite"></output>
+<noscript>Après deux corrections, A et B passent ensemble de 73 % à 43 % pour « créer ». C reste à 73 %.</noscript>
+<script>
+(() => {
+  const panel = document.currentScript.closest('.jg-clock');
+  const [learn, reset] = panel.querySelectorAll('button');
+  let weight = 0, step = 0;
+  const predict = x => 1 / (1 + Math.exp(-(1 + weight*x)));
+  function draw() {
+    panel.querySelector('[data-state]').textContent = 'Étape ' + step + ' · poids ' + weight.toFixed(2).replace('.',',');
+    panel.querySelectorAll('.jc-row').forEach((row,i) => {
+      const percent = Math.round(100 * predict(i < 2 ? 1 : 0));
+      row.querySelector('.jc-track div').style.width = percent + '%';
+      const [create, check] = row.querySelectorAll('span');
+      create.textContent = 'Créer ' + percent + ' %';
+      check.textContent = 'Consulter ' + (100-percent) + ' %';
+    });
+    learn.disabled = step >= 5;
+    panel.querySelector('output').textContent = [
+      'Le modèle créerait trois alarmes. Essaie de corriger A. Que va faire B ?',
+      'A hésite encore. Regarde B avant de cliquer une deuxième fois.',
+      'A est corrigée. B vient de basculer du mauvais côté. Et pourtant, on ne lui a jamais montré la réponse de B.',
+      'Le modèle devient plus sûr de lui, y compris quand il se trompe sur B.',
+      'La phrase C garde exactement le même score. Quel détail lui manque ?',
+      'A et B restent inséparables pour ce modèle. Quel mot lui donnerais-tu en plus ?'
+    ][step];
+  }
+  learn.onclick = () => { if(step < 5){ weight -= predict(1); step++; draw(); } };
+  reset.onclick = () => { weight = 0; step = 0; draw(); };
+  draw();
+})();
+</script>
+</section>
