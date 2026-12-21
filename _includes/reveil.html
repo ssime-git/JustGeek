@@ -1,19 +1,19 @@
 <section class="jg-clock" aria-label="Expérience avec un modèle à un seul poids">
 <style>
-.jg-clock{background:#10232b;color:#f8f6e9;padding:clamp(16px,4vw,30px);margin:2em auto;border-radius:20px;font:16px/1.5 system-ui;max-width:680px}
-.jg-clock .jc-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 13px monospace;color:#a6eadb;letter-spacing:.04em}
+.jg-clock{background:var(--panel);color:var(--ink);padding:clamp(16px,4vw,30px);margin:2em auto;border:1px solid var(--line);border-radius:var(--radius);font-family:var(--font-sans);font-size:16px;line-height:1.5;max-width:680px}
+.jg-clock .jc-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:var(--label);font-weight:500;color:var(--accent);letter-spacing:var(--track);text-transform:uppercase}
 .jg-clock .jc-row{margin:1.4em 0}
-.jg-clock .jc-track{background:#91e4cd;border-radius:6px;position:relative;overflow:hidden;height:14px;margin:9px 0}
-.jg-clock .jc-track:after{content:"";position:absolute;left:50%;inset-block:0;border-left:2px solid #10232b}
-.jg-clock .jc-track div{background:#ffc677;height:100%}
+.jg-clock .jc-track{background:var(--success);border-radius:var(--radius);position:relative;overflow:hidden;height:14px;margin:9px 0}
+.jg-clock .jc-track:after{content:"";position:absolute;left:50%;inset-block:0;border-left:1px solid var(--ink)}
+.jg-clock .jc-track div{background:var(--accent);height:100%}
 .jg-clock .jc-score{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px;font-variant-numeric:tabular-nums}
-.jg-clock .jc-score span:first-child{color:#ffc677}
-.jg-clock .jc-score span:last-child{color:#91e4cd}
-.jg-clock button{font:600 15px system-ui;border-radius:9px;padding:12px 14px;cursor:pointer;background:#91e4cd;color:#10232b;border:1px solid #91e4cd;margin:0 6px 6px 0}
-.jg-clock button+button{background:transparent;color:#e1f3eb}
-.jg-clock button:focus-visible{outline:3px solid #ffc677;outline-offset:3px}
-.jg-clock button:disabled{opacity:.55;cursor:default}
-.jg-clock output{display:block;color:#f8f6e9;margin-top:12px;line-height:1.5}
+.jg-clock .jc-score span:first-child{color:var(--accent)}
+.jg-clock .jc-score span:last-child{color:var(--success)}
+.jg-clock button{font-family:var(--font-mono);font-size:var(--label);font-weight:500;letter-spacing:.2em;text-transform:uppercase;border:1px solid var(--accent);border-radius:var(--radius);padding:.75rem 1.2rem;cursor:pointer;background:var(--accent);color:var(--on-accent);margin:0 6px 6px 0}
+.jg-clock button+button{background:transparent;color:var(--ink);border-color:var(--line)}
+.jg-clock button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.jg-clock button:disabled{opacity:.5;cursor:default}
+.jg-clock output{display:block;color:var(--ink);margin-top:12px;line-height:1.5}
 </style>
 <div class="jc-meta"><span>07:00 / LE RÉVEIL</span><span data-state></span></div>
 <div class="jc-row">A · « Mon réveil est déjà réglé pour sept heures ? »<div class="jc-track"><div></div></div><div class="jc-score"><span></span><span></span></div></div>

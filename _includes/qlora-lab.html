@@ -1,23 +1,27 @@
 <div class="ft-lab" data-lab="{{ include.mode }}">
 <style>
-.ft-lab{margin:1.6rem 0;padding:clamp(14px,4vw,28px);border:1px solid #476164;border-radius:16px;background:#10252c;color:#f4f4e9;font:16px/1.5 system-ui}
-.ft-lab .ft-label{font:600 .78rem monospace;color:#85e4c2;letter-spacing:.1em;text-transform:uppercase}
+.ft-lab{margin:1.6rem 0;padding:clamp(14px,4vw,28px);border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);font-family:var(--font-sans);font-size:16px;line-height:1.5}
+.ft-lab .ft-label{font-family:var(--font-mono);font-size:var(--label);font-weight:500;color:var(--accent);letter-spacing:var(--track);text-transform:uppercase}
 .ft-lab label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 6px}
-.ft-lab input{accent-color:#83edc4;min-height:28px;max-width:100%;margin:0}
+.ft-lab input{accent-color:var(--accent);min-height:28px;max-width:100%;margin:0}
 .ft-lab input[type=range]{width:100%;cursor:pointer}
-.ft-lab small,.ft-lab output{display:block;color:#ccdedf}
-.ft-lab output{border-top:1px solid #406068;margin-top:18px;padding-top:14px;font-variant-numeric:tabular-nums}
-.ft-lab strong{color:#ffdc94;font:600 1rem monospace}
+.ft-lab small,.ft-lab output{display:block;color:var(--soft)}
+.ft-lab output{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-variant-numeric:tabular-nums}
+.ft-lab strong{color:var(--ink);font-family:var(--font-mono);font-size:1rem;font-weight:600}
 .ft-lab svg{width:100%;display:block;margin:10px 0}
-.ft-lab .ft-bar{height:13px;border-radius:3px;background:#31494e;overflow:hidden;margin:6px 0 14px}
-.ft-lab .ft-bar i{display:block;height:100%;background:#83edc4}
+.ft-lab svg path,.ft-lab svg line{stroke:var(--soft)}
+.ft-lab #ft-original{fill:var(--accent)}
+.ft-lab #ft-rounded{fill:var(--success)}
+.ft-lab .ft-bar{height:13px;border-radius:var(--radius);background:var(--line);overflow:hidden;margin:6px 0 14px}
+.ft-lab .ft-bar i{display:block;height:100%;background:var(--accent)}
+.ft-lab .ft-bar i.ft-ref{width:100%;background:var(--soft)}
 </style>
 {% if include.mode == 'rank' %}
 <div class="ft-label">01 / Paramètres entraînables</div>
 <label for="ft-rank">Rang de LoRA <strong id="ft-r"></strong></label>
 <input id="ft-rank" type="range" min="0" max="9" value="3">
 <small>Couche complète · 1 048 576 paramètres</small>
-<div class="ft-bar"><i style="width:100%;background:#ffdc94"></i></div>
+<div class="ft-bar"><i class="ft-ref"></i></div>
 <small>Deux matrices LoRA · même échelle</small>
 <div class="ft-bar"><i id="ft-share"></i></div>
 {% elsif include.mode == 'bits' %}
@@ -27,11 +31,11 @@
 <label for="ft-bits">Précision <strong id="ft-b"></strong></label>
 <input id="ft-bits" type="range" min="2" max="5" value="4">
 <svg viewBox="0 0 340 78" aria-hidden="true">
-<path d="M12 38H328" stroke="#799499"/>
-<path id="ft-levels" stroke="#cfe2e2" stroke-width="1.5"/>
-<line id="ft-delta" y1="18" y2="59" stroke="#f4f4e9" stroke-dasharray="3 3"/>
-<circle id="ft-original" cy="18" r="6" fill="#ffdc94"/>
-<rect id="ft-rounded" y="53" width="12" height="12" rx="2" fill="#83edc4"/>
+<path d="M12 38H328"/>
+<path id="ft-levels" stroke-width="1.5"/>
+<line id="ft-delta" y1="18" y2="59" stroke-dasharray="3 3"/>
+<circle id="ft-original" cy="18" r="6"/>
+<rect id="ft-rounded" y="53" width="12" height="12"/>
 </svg>
 <small>● Poids initial en haut · ■ Valeur stockée en bas · Axe de −1 à +1</small>
 {% else %}

@@ -9,84 +9,57 @@ permalink: /fine-tuning/1/
 
 **Fine-tuning à petit budget** · 1 · [2]({{ '/fine-tuning/2/' | relative_url }}) · [3]({{ '/fine-tuning/3/' | relative_url }}) · [4]({{ '/fine-tuning/4/' | relative_url }}) · [5]({{ '/fine-tuning/5/' | relative_url }}) · [6]({{ '/fine-tuning/6/' | relative_url }}) · [7]({{ '/fine-tuning/7/' | relative_url }})
 
-Il est 23 h 48. Tu viens de poser ton téléphone sur la table de nuit. Tu as un train demain matin et, comme tous les gens parfaitement organisés, tu vérifies pour la troisième fois que tu as bien mis ton réveil.
+Quand tu ouvres l’application Horloge pour vérifier à quelle heure tu te lèves demain, tu jettes un œil à la liste des alarmes. Tu n’as probablement jamais hésité entre regarder cette liste et appuyer sur le petit « + » en haut de l’écran.
 
-> « Mon réveil est déjà réglé pour sept heures ? »
->
-> « C’est fait, j’ai ajouté une alarme à 7 h. »
+Maintenant, imagine qu’on veuille faire la même chose sans avoir à prendre son téléphone. On va construire un petit agent à qui tu pourras demander, depuis ton lit, « Mon réveil est déjà réglé pour sept heures ? »
 
-Tu rouvres les yeux.
+Pour lui donner accès à l’horloge, on va mettre à sa disposition deux fonctions. L’une lit les alarmes enregistrées et l’autre en ajoute une. Quand tu lui parles, un modèle de langage interprète ta demande et propose la fonction à appeler. Notre programme l’exécute, puis transmet le résultat au modèle pour qu’il puisse te répondre. C’est cet ensemble qu’on appelle ici un **agent**.
 
-Il y a quelque chose de fascinant dans cette réponse. L’assistant a reconnu l’heure, compris qu’on parlait d’un réveil et produit une phrase impeccable. Il a aussi fait la seule chose que tu ne lui avais pas demandée.
+Supposons que tu aies déjà programmé ton réveil pour 7 h. Tu poses ta question et l’agent te répond « C’est fait, j’ai ajouté une alarme à 7 h. »
 
-Supposons que tu développes cet assistant. Un collègue te propose de lui montrer une centaine de demandes avec, à chaque fois, la bonne réponse. « On pourrait le *fine-tuner*. »
+Avant de toucher au modèle, j’aimerais savoir combien d’alarmes il y a maintenant sur ton téléphone. Qu’est-ce qui nous prouve que l’agent a vraiment fait ce qu’il raconte ?
 
-D’accord. **Mais qu’est-ce qui changerait dans le modèle entre ce soir et demain matin ?** Et comment savoir si, en corrigeant ton réveil, on ne va pas casser le mien ?
+<details open><summary>Voir ce que l’application a enregistré dans notre exemple fictif</summary>
 
-## Deux boutons derrière une phrase
-
-Imagine que tu doives fabriquer la première version de l’application avec seulement deux boutons. Le premier ouvre la liste des alarmes. Le second en crée une.
-
-À ta place, sur lequel appuierais-tu en lisant chacune de ces phrases ?
-
-| | Demande |
-|---|---|
-| A | Mon réveil est déjà réglé pour sept heures ? |
-| B | Tu peux me réveiller à sept heures ? |
-| C | Réveille-moi à sept heures. |
-
-<details><summary>Comparer avec mon choix</summary><p>Pour A, j’ouvre la liste. Une réponse comme « Oui, pour 7 h » suffit. Pour B et C, je prépare une nouvelle alarme. Si je réponds juste « Oui, je peux » à la demande B, je risque de te faire rater ton train.</p></details>
-
-Tu viens de faire de la **classification d’intentions**. Derrière la forme de chaque phrase, tu as identifié ce que la personne cherche à obtenir. Le nom qu’on donne à cette intention s’appelle une *étiquette*. On va écrire `alarm_query` pour consulter et `alarm_set` pour créer.
-
-Pourquoi s’embêter avec ces noms anglais ? Parce qu’on peut maintenant écrire un test de quelques lignes pour vérifier le comportement de l’assistant. On peut même le faire sans connecter un seul réveil.
-
-~~~python
-attendu = ["alarm_query", "alarm_set", "alarm_set"]
-predictions = ["alarm_set", "alarm_set", "alarm_set"]
-
-for lettre, cible, choix in zip("ABC", attendu, predictions):
-    if choix != cible:
-        print(f"{lettre} : attendu {cible}, reçu {choix}")
+~~~text
+Avant la demande     07:00
+Choix du modèle      alarm_set
+Fonction appelée     ajouter_alarme("07:00")
+Après la demande     07:00, 07:00
 ~~~
 
-Ce petit programme signale A. Remplace la première prédiction par `"alarm_query"` et relance-le. Le programme se tait. On a réparé notre liste de réponses.
+</details>
 
-Reste une question nettement plus intéressante. **Comment faire pour que la correction serve aussi à une phrase que personne n’a encore écrite ?**
+On a bien deux réveils. Pour comprendre d’où vient le deuxième, on peut remonter d’une ligne. La fonction qui ajoute une alarme a fait exactement ce qu’on lui demandait. Encore une ligne plus haut, on retrouve `alarm_set`. C’est le nom qu’on a donné à l’action de créer une alarme. Pour consulter la liste, le modèle aurait dû choisir `alarm_query`.
 
-## Donnons au modèle un seul indice
+Cette distinction va nous faire gagner du temps. Si le modèle avait choisi `alarm_query` et que notre programme avait quand même appelé `ajouter_alarme`, j’irais corriger le code qui relie les deux. Ici, on peut laisser le téléphone de côté et se concentrer sur la façon dont le modèle choisit une action. On pourra même se tromper autant de fois qu’on voudra sans réveiller personne.
 
-Pour voir le mécanisme à l’œuvre, construisons un modèle volontairement myope. Il voit uniquement la ponctuation. Si la phrase finit par un point d’interrogation, il reçoit le nombre 1. Sinon, il reçoit 0.
+## Comment fais-tu la différence entre ces deux demandes ?
 
-Je te l’accorde, c’est un drôle de choix pour un assistant vocal. Mais dans quelques secondes, tu pourras expliquer chacune de ses erreurs.
+> « Mon réveil est déjà réglé pour sept heures ? »
+> « Tu peux me réveiller à sept heures ? »
 
-Au départ, ce modèle attribue une probabilité de 73 % à « créer » pour chaque phrase. Il choisit toujours le côté le plus probable. Le trait au milieu de chaque barre marque la frontière de décision, à 50 %.
+Si je te pose la deuxième question et que tu me réponds simplement « oui, je peux », on risque d’avoir une discussion assez désagréable demain matin. En français, on se sert souvent d’une question pour demander un service. C’est ce que tu reconnais ici quand tu choisis de programmer le réveil.
 
-**Fais-lui étudier la phrase A deux fois.** Avant le deuxième clic, essaie de prédire laquelle des deux autres phrases changera de côté.
+En apprentissage automatique, on appelle ça la **classification d’intentions**. Pour chaque phrase, le modèle doit choisir parmi les actions que l’application connaît. On aimerait qu’il apprenne à faire ce choix à partir d’exemples. Il y a cependant une difficulté qu’on peut déjà observer avec nos deux questions.
+
+Imagine que je te cache tous les mots et que je te laisse uniquement la ponctuation finale. Tu verrais deux points d’interrogation. Si je t’apprends que le premier correspond à « consulter », que vas-tu faire du deuxième ?
+
+J’ai construit un modèle aussi limité que ça pour qu’on puisse suivre ce qui change pendant qu’il apprend. Au départ, il penche pour « créer » dans tous les cas. Dans l’expérience ci-dessous, apprends-lui deux fois de suite que la phrase A veut dire « consulter », en gardant un œil sur la phrase B. Pour comparer, j’ai ajouté une troisième demande qui se termine par un point.
 
 {% include reveil.html %}
 
-Tu as peut-être eu envie de cliquer encore. C’est tentant. À chaque clic, le modèle s’améliore sur l’exemple qu’on lui donne.
+Après deux clics, le modèle choisit enfin de consulter le réveil pour A. Il fait désormais la même chose pour B, alors qu’il répondait correctement à cette demande au départ. Si on avait seulement vérifié la phrase qui nous avait posé problème, on aurait pu croire que la mise à jour était prête.
 
-Regarde pourtant la phrase B. Pour toi, « Tu peux me réveiller ? » est une manière polie de donner une consigne. Pour notre modèle, A et B sont le même nombre. Dans les deux cas, il reçoit **1**.
+## Pourquoi les deux barres bougent-elles ensemble ?
 
-Même avec un million d’exemples, il ne pourra jamais donner deux réponses différentes à ces deux phrases tant qu’il ne voit que cet indice.
+On pourrait imaginer que le modèle a rangé quelque part la phrase A avec sa correction. Dans ce cas, il n’aurait eu aucune raison de changer d’avis sur B. En réalité, tout ce qu’il conserve de la leçon tient dans un nombre, qu’on appelle un **poids**. Ici, ce nombre indique de combien il faut modifier le score de « créer » quand la phrase se termine par un point d’interrogation.
 
-## Ouvrons le capot, un calcul à la fois
+Le score commence à 1 pour toutes les phrases. Quand le modèle voit un « ? », il ajoute le poids à ce score. Au départ, le poids vaut zéro. Après le premier clic, il vaut environ −0,73. Pour les deux questions, il reste donc 1 − 0,73, soit 0,27. C’est encore positif et le modèle choisit toujours de créer une alarme. Au deuxième clic, le poids passe à −1,30 et le score descend à −0,30. C’est à ce moment-là que les deux réponses basculent.
 
-Le curseur invisible que tu viens de déplacer s’appelle un **poids**. C’est un nombre qui détermine l’influence d’un indice sur la décision. Dans notre expérience, on l’a initialisé à zéro. Voici tout le calcul du score de création pour A.
+Les pourcentages que tu vois à l’écran viennent d’une fonction appelée *sigmoïde*. Elle convertit le score en une probabilité entre 0 et 1. Au score zéro, les deux actions sont à égalité. Voilà pourquoi, quand le score devient négatif, la barre orange passe sous les 50 %.
 
-~~~python
-poids = 0.0
-question = 1
-score = 1 + poids * question
-~~~
-
-Le 1 de départ donne au modèle sa préférence pour « créer ». On le laisse fixe. Pour C, `question` vaut zéro. Tu peux donc changer le poids autant que tu veux, le score de C restera égal à 1.
-
-Un score peut être négatif ou dépasser 1. Pour le lire comme une probabilité, on lui applique une fonction appelée **sigmoïde**. Elle transforme zéro en 50 %, un nombre positif en plus de 50 % et un nombre négatif en moins de 50 %.
-
-Voici de quoi reproduire les deux clics avec Python, sans rien installer.
+<details><summary>Refaire les deux clics en Python et comprendre le −0,73</summary>
 
 ~~~python
 from math import exp
@@ -106,50 +79,38 @@ for etape in range(3):
         poids = poids - (p - cible) * question
 ~~~
 
-| Étape | Poids | Probabilité de créer pour A et B |
-|---|---:|---:|
-| Départ | 0,00 | 73 % |
-| Première correction | −0,73 | 57 % |
-| Deuxième correction | −1,30 | 43 % |
+Essaie maintenant de remplacer `cible = 0` par `cible = 1` pour enseigner B. Au premier tour, l’écart vaut 0,73 − 1, soit −0,27. En le soustrayant, on augmente le poids. Les deux exemples poussent donc le même nombre dans des directions opposées.
 
-La dernière ligne du programme mérite qu’on s’y arrête. Au premier tour, le modèle donne environ 0,73 à « créer ». La bonne réponse vaut 0. On soustrait donc 0,73 au poids. Au tour suivant, il donne encore trop d’importance à « créer », mais l’écart a diminué. La correction est plus petite.
+Pour retrouver la formule, on mesure l’erreur avec une fonction appelée entropie croisée binaire. Sa dérivée par rapport au poids, le *gradient*, vaut ici `(p - cible) * question`. Elle indique comment l’erreur varie si on augmente légèrement le poids. On fait un pas en sens inverse pour la réduire. Dans cette expérience, le taux d’apprentissage, qui règle la taille du pas, vaut 1.
 
-<details><summary>Pourquoi peut-on soustraire cet écart ?</summary><p>On mesure la pénalité d’une prédiction avec une fonction de perte. Ici, on utilise l’entropie croisée binaire. Quand la cible vaut 0, la perte vaut −ln(1 − p). Plus p s’approche de 1, plus la pénalité augmente.</p><p>Le gradient indique comment cette perte varie quand on modifie le poids. Pour cette fonction et cette sigmoïde, il vaut <code>(p − cible) × question</code>. On avance dans le sens qui réduit la perte. La taille du pas, appelée taux d’apprentissage, vaut 1 dans notre démo pour rendre les changements visibles.</p></details>
+</details>
 
-**À toi de modifier l’expérience.** Repars de zéro et remplace `cible = 0` par `cible = 1` pour enseigner B. Dans quel sens le poids va-t-il bouger ? Ensuite, invente une quatrième phrase qui mettra ce modèle en défaut.
+Tu peux maintenant expliquer pourquoi la troisième barre reste immobile. Sans point d’interrogation, le modèle garde son score de départ. Essaie de lui dire « Donne-moi l’heure de mon réveil. » et tu sauras à l’avance quelle erreur il va faire.
 
-<details><summary>Vérifier mon raisonnement</summary><p>Le premier écart vaut environ 0,73 − 1, soit −0,27. En soustrayant ce nombre, le poids monte à +0,27. Le modèle privilégie encore davantage la création. Pour le piéger, essaie « Dis-moi à quelle heure sonne mon réveil. » Sans point d’interrogation, il choisira toujours de créer. Un indice comme « dis-moi » pourrait cette fois l’aider.</p></details>
+## Qu’est-ce qu’on gagnerait à partir d’un modèle qui connaît déjà le français ?
 
-## Où commence le fine-tuning ?
+Relis la première question en insistant sur « déjà ». Ce mot laisse entendre que tu as peut-être programmé ton réveil plus tôt et que tu souhaites le vérifier. On pourrait ajouter un poids pour « déjà ». Puis il faudrait s’occuper de « Tu peux… », de « Est-ce que ça te dérangerait de… » et de toutes les façons que tu as de demander un service.
 
-On vient d’entraîner un minuscule classifieur en partant de zéro. Pour faire du **fine-tuning**, on reprend un modèle qui a déjà appris sur d’autres textes et on poursuit son apprentissage avec des exemples choisis pour une tâche précise.
-
-Prenons Qwen, le modèle de langage que nous utiliserons dans la suite. Il a déjà rencontré des formulations variées pendant son entraînement. Il peut exploiter des indices comme « déjà », l’ordre des mots ou le contexte d’une demande polie. Il reste à vérifier s’il sait les associer aux six étiquettes de notre application.
-
-Qwen écrit sa réponse morceau par morceau. Chaque morceau s’appelle un *token*. Pendant l’entraînement, on lui montre la demande et le début de la réponse attendue. À chaque position, on mesure la probabilité qu’il donnait au prochain morceau correct. Une faible probabilité entraîne une forte pénalité.
-
-On retrouve alors le geste de tout à l’heure. On calcule dans quel sens modifier les paramètres pour réduire cette pénalité. Avec des millions de nombres à ajuster, c’est le logiciel qui calcule les gradients.
-
-Et c’est là que la facture commence à nous intéresser. Pour ajuster les poids, il faut garder en mémoire ces gradients et des valeurs intermédiaires. Dans le chapitre 4, on verra comment laisser les poids d’origine tranquilles et apprendre une petite correction à côté. C’est l’idée de LoRA.
-
-## Demain matin, quelle expérience lancer en premier ?
-
-J’essaierais d’abord d’ajouter ces deux exemples à la consigne envoyée à Qwen.
+C’est là que je préfère repartir d’un modèle de langage comme Qwen. Au cours de son entraînement, il a appris à tenir compte du contexte dans lequel les mots apparaissent. On peut donc commencer par lui expliquer comment notre application nomme ses actions et regarder ce qu’il fait d’une formulation qu’on ne lui a jamais montrée.
 
 ~~~text
+Choisis alarm_query pour vérifier une alarme
+ou alarm_set pour en programmer une.
+Réponds uniquement avec le nom de l’action.
+
 Mon réveil est déjà réglé pour sept heures ? → alarm_query
 Tu peux me réveiller à sept heures ? → alarm_set
 
-Est-ce que tu pourrais me tirer du lit à six heures demain ? →
+Tu pourrais me tirer du lit à six heures demain ? →
 ~~~
 
-Cette consigne, qu’on appelle aussi un *prompt*, donne des exemples au modèle pour la requête en cours. Retire-les et démarre une conversation vierge. Les poids sont restés identiques. Avec le fine-tuning, la correction est enregistrée dans les paramètres entraînés. On peut la réutiliser en les rechargeant.
+Quand tu glisses ces exemples dans la consigne, Qwen peut les relire au moment de répondre. Si tu ouvres une nouvelle conversation sans les lui redonner, ses poids sont restés les mêmes.
 
-Il reste un piège. Supposons que Qwen renvoie parfaitement `alarm_query`. **Sait-il pour autant si ton réveil est réglé ?** Pour le vérifier, l’application doit lire les alarmes du téléphone. Entraîner un modèle sur les réveils d’hier ne lui apprendra jamais que tu viens de couper celui de demain.
+On pourrait aussi reprendre son entraînement avec des demandes accompagnées de l’action attendue. C’est ce qu’on appelle le **fine-tuning**. Comme dans l’expérience du réveil, on mesure l’erreur et on en déduit une correction. Cette fois, Qwen produit le nom de l’action par petits morceaux de texte, les *tokens*. À chaque étape, l’entraînement cherche à augmenter la probabilité du morceau attendu en ajustant des paramètres qu’on pourra sauvegarder et recharger.
 
-Pour le prochain chapitre, écris trois demandes inédites. Garde-en une formulée comme une question polie. Note la réponse attendue avant de les essayer. On va d’abord mesurer ce que Qwen sait faire avec une simple consigne, puis regarder ce que changent quelques exemples.
+Est-ce que ça vaut la peine de payer pour cet entraînement ? Pour le savoir, je commencerais par essayer la consigne ci-dessus. Je garderais aussi quelques demandes de côté, dont « Donne-moi l’heure de mon réveil. » On sait déjà pourquoi elle piège notre premier modèle. J’aimerais bien voir ce que Qwen en fait.
 
-Et si ça suffit, on aura peut-être économisé tout un entraînement.
+Dans le prochain chapitre, on va étendre l’expérience à six actions liées au réveil, à l’agenda et à la date ou à l’heure. On comparera les réponses de Qwen avec et sans exemples, sur les mêmes demandes. Et si les exemples suffisent, on pourra laisser le GPU d’entraînement éteint.
 
 [Télécharger le notebook et ses données]({{ '/assets/justgeek-qlora.ipynb' | relative_url }})
 
