@@ -21,6 +21,8 @@
 .jg-lab svg polyline{fill:none;stroke-width:1.8;vector-effect:non-scaling-stroke}
 .jg-lab svg .jg-loss{stroke:var(--accent)}
 .jg-lab svg .jg-acc{stroke:var(--success)}
+.jg-lab svg circle.jg-loss{fill:var(--accent)}
+.jg-lab svg circle.jg-acc{fill:var(--success)}
 .jg-lab svg .jg-ref{stroke:var(--soft);stroke-dasharray:3 3;stroke-width:1}
 .jg-lab svg text{fill:var(--soft);font-family:var(--font-mono);font-size:8px}
 .jg-lab .jg-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);font-family:var(--font-mono)}
@@ -57,6 +59,7 @@
   const state = { n: 480, epochs: 20, lr: 0.1 };
   const q = (s) => box.querySelector(s);
   const fmt = (x, d) => x.toFixed(d).replace('.', ',');
+  const px = (x) => x.toFixed(1); // coordonnées SVG : toujours un point décimal
 
   function h32(s) {
     let h = 5381;
@@ -145,17 +148,19 @@
     const x = (i) => padL + (n === 1 ? 0 : (W - padL - padR) * i / (n - 1));
     const yL = (v) => padT + (H - padT - padB) * (1 - v / maxL);
     const yA = (v) => padT + (H - padT - padB) * (1 - v / 72);
-    const pL = losses.map((v, i) => fmt(x(i), 1) + ',' + fmt(yL(v), 1)).join(' ');
-    const pA = accs.map((v, i) => fmt(x(i), 1) + ',' + fmt(yA(v), 1)).join(' ');
+    const pL = losses.map((v, i) => px(x(i)) + ',' + px(yL(v))).join(' ');
+    const pA = accs.map((v, i) => px(x(i)) + ',' + px(yA(v))).join(' ');
     const hasard = yA(12);
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Courbe de la perte et de l’exactitude à chaque passe" data-loss-start="' + fmt(losses[0], 3) + '" data-loss-end="' + fmt(losses[n - 1], 3) + '" data-acc-start="' + accs[0] + '" data-acc-end="' + accs[n - 1] + '">' +
-      '<line class="jg-ref" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + fmt(hasard, 1) + '" y2="' + fmt(hasard, 1) + '"/>' +
-      '<text x="' + (W - padR) + '" y="' + fmt(hasard - 3, 1) + '" text-anchor="end">hasard 17 %</text>' +
+      '<line class="jg-ref" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + px(hasard) + '" y2="' + px(hasard) + '"/>' +
+      '<text x="' + (W - padR) + '" y="' + px(hasard - 3) + '" text-anchor="end">hasard 17 %</text>' +
       '<polyline class="jg-loss" points="' + pL + '"/>' +
       '<polyline class="jg-acc" points="' + pA + '"/>' +
+      '<circle class="jg-loss" r="2" cx="' + px(x(n - 1)) + '" cy="' + px(yL(losses[n - 1])) + '"/>' +
+      '<circle class="jg-acc" r="2" cx="' + px(x(n - 1)) + '" cy="' + px(yA(accs[n - 1])) + '"/>' +
       '<text x="' + padL + '" y="' + (H - 3) + '">passe 1</text>' +
       '<text x="' + (W - padR) + '" y="' + (H - 3) + '" text-anchor="end">passe ' + n + '</text>' +
-      '</svg>';
+      '</svg><div class="jg-legend"><span><i></i>perte</span><span><i class="acc"></i>exactitude</span></div>';
   }
 
   function noter(losses, accs, cfg) {
@@ -163,7 +168,8 @@
     const baisse = losses[0] > 0 ? 1 - losses[n - 1] / losses[0] : 0;
     const gainFin = n > 5 ? ok - accs[n - 6] : ok - accs[0];
     if (ok / 72 < 0.5) return 'Avec si peu de phrases, le modèle apprend surtout du bruit : l’exactitude reste proche du hasard, qui donnerait déjà 12 bonnes réponses sur 72.';
-    if (cfg.lr >= 0.5 && n > 1) return 'Un pas trop grand fait osciller les poids : l’erreur descend vite mais l’exactitude bouge encore d’une passe à l’autre.';
+    if (n === 1) return 'Une seule passe ne donne qu’un point : relance avec 5 ou 20 passes pour voir la perte descendre.';
+    if (cfg.lr >= 0.5) return 'Un pas trop grand fait osciller les poids : l’erreur descend vite mais l’exactitude bouge encore d’une passe à l’autre.';
     if (baisse > 0.75 && gainFin <= 1) return 'La perte continue de tomber, mais l’exactitude sur les phrases jamais vues plafonne : le modèle commence à apprendre les phrases par cœur.';
     return 'La perte descend et l’exactitude monte : les poids se sont réglés sur des indices utiles, comme « réveille », « rendez-vous » ou « annule ».';
   }
