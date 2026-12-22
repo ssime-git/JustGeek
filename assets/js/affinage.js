@@ -71,8 +71,8 @@
       },
       erreur({ action, message }) {
         occuper(false); $('test').disabled = !travail.entraine;
-        if (action === 'charger') { travail.ouvrier.terminate(); travail.ouvrier = null; }
-        dire(`Ça n’a pas marché : ${message} Tu peux réessayer.`);
+        if (action === 'charger' || action === 'moteur') { travail.ouvrier.terminate(); travail.ouvrier = null; }
+        dire(action === 'moteur' ? 'Ton navigateur ne sait pas faire ce calcul. Essaie avec une version récente.' : `Ça n’a pas marché. ${message} Tu peux réessayer.`);
       },
     };
 
@@ -80,7 +80,7 @@
       if (typeof Worker !== 'function' || typeof WebAssembly !== 'object') { dire('Ton navigateur est trop ancien pour cet atelier.'); return; }
       travail.ouvrier = new Worker(box.dataset.affinage, { type: 'module' });
       travail.ouvrier.onmessage = ({ data }) => recevoir[data.type](data);
-      travail.ouvrier.onerror = () => recevoir.erreur({ action: 'charger', message: 'le module de calcul ne démarre pas.' });
+      travail.ouvrier.onerror = () => recevoir.erreur({ action: 'charger', message: 'Le module de calcul ne démarre pas.' });
       dire('Téléchargement du modèle…'); envoyer('charger');
     });
     box.querySelectorAll('[data-n]').forEach((b) => b.addEventListener('click', () => {

@@ -65,5 +65,5 @@ const actions = {
   },
 };
 onmessage = async ({ data }) => {
-  try { await actions[data.action](data); } catch (e) { dire('erreur', { action: data.action, message: e.message }); }
+  try { await actions[data.action](data); } catch (e) { dire('erreur', { action: e instanceof WebAssembly.CompileError ? 'moteur' : data.action, message: e.message }); }
 };

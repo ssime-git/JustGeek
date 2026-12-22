@@ -10,7 +10,7 @@ Utilisé par `_includes/atelier-affinage.html` sur `/fine-tuning/`. Aucun servic
 | `travailleur.js` | Web Worker qui relie la page au moteur |
 | `donnees.json` | 480 / 72 / 150 phrases, les mêmes que le notebook (MASSIVE 1.0, CC BY 4.0, extrait adapté) |
 
-Le modèle dérive de `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (Apache 2.0), réduit à 6 couches et au vocabulaire français.
+Le modèle dérive de `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (Apache 2.0, texte dans `LICENCE-modele-Apache-2.0.txt`), réduit à 6 couches et au vocabulaire français.
 
 Recompiler le moteur (`pip install ziglang`, version utilisée : 0.17.1) :
 
