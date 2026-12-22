@@ -64,3 +64,4 @@ exclude:
   - ANALYSE-BLOG.md
   - CLAUDE.md
   - tests
+  - assets/finetune/README.md
