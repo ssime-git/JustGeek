@@ -224,3 +224,4 @@ article.blog-post .post-content>p.ft-ouverture::first-letter{float:left;font-fam
 .af-fichier:hover{background:var(--ink);color:var(--paper)}
 .af-fichier:focus-within{outline:1px solid var(--accent);outline-offset:4px}
 .af-fichier input{position:absolute;width:1px;height:1px;opacity:0}
+@media(max-width:480px){.post-content>table th,.post-content>table td{padding-left:.4rem;padding-right:.4rem}}
