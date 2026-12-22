@@ -72,14 +72,16 @@ const actions = {
     });
   },
   // Chapitre 7
-  async verifier({ sauvegarde }) {
-    await preparerMoteur();
-    const { controle, n } = m.reprendre(sauvegarde, d.actions.length);
-    if (!Array.isArray(controle) || controle.length !== d.validation.length) throw new Error('Cette sauvegarde ne contient pas les réponses de contrôle.');
-    lire(d.validation);
-    dire('verifie', { n, total: controle.length, pareilles: m.noter(d.validation).filter((c, i) => c === controle[i]).length });
-  },
+  async verifier({ sauvegarde }) { dire('verifie', await controler(sauvegarde)); },
+  async importer({ sauvegarde }) { dire('importe', { ...await controler(sauvegarde), sauvegarde }); },
 };
+async function controler(sauvegarde) {
+  await preparerMoteur();
+  const { controle, n } = m.reprendre(sauvegarde, d.actions.length);
+  if (!Number.isInteger(n) || !Array.isArray(controle) || controle.length !== d.validation.length) throw new Error('Cette sauvegarde ne contient pas les réponses de contrôle.');
+  lire(d.validation);
+  return { n, total: controle.length, pareilles: m.noter(d.validation).filter((c, i) => c === controle[i]).length };
+}
 onmessage = async ({ data }) => {
   try { await actions[data.action](data); } catch (e) {
     dire('erreur', { action: e instanceof WebAssembly.CompileError ? 'moteur' : data.action, message: e.message });

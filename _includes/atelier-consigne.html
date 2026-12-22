@@ -27,13 +27,13 @@
 <button type="button" data-mode="0" aria-pressed="true">0 exemple</button>
 <button type="button" data-mode="2" aria-pressed="false">2 exemples</button>
 <button type="button" data-mode="6" aria-pressed="false">6 exemples</button>
-<button type="button" data-mode="lora" aria-pressed="false">LoRA</button>
+<button type="button" data-mode="lora" aria-pressed="false">Après entraînement</button>
 </div>
 <div class="jg-score"><span data-score></span><span data-tokens></span></div>
 <ul class="jg-list" data-list></ul>
 <p class="jg-note" data-note></p>
-<small>Dix exemples réels de validation choisis pour leurs bascules. Le score et le compteur portent sur les 72 exemples de validation mesurés. « 2 exemples » donne seulement deux classes au modèle.</small>
-<noscript>Sans JavaScript : sans exemple, 40 bonnes réponses sur 72 (56 %) ; avec 2 exemples, 34 sur 72 (47 %) ; avec 6 exemples, 46 sur 72 (64 %) ; avec LoRA, 66 sur 72 (92 %).</noscript>
+<small>Dix exemples réels de validation choisis pour leurs bascules. Le score porte sur les 72 exemples de validation, le nombre de tokens sur la première demande. « 2 exemples » donne seulement deux classes au modèle.</small>
+<noscript>Sans JavaScript : sans exemple, 40 bonnes réponses sur 72 (56 %) ; avec 2 exemples, 34 sur 72 (47 %) ; avec 6 exemples, 46 sur 72 (64 %) ; après entraînement, 66 sur 72 (92 %).</noscript>
 <script>
 (() => {
   const box = document.currentScript.closest('.jg-lab');

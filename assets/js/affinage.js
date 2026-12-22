@@ -16,7 +16,7 @@
         localStorage.setItem(CLE, btoa(t)); return true;
       } catch { return false; }
     },
-    effacer() { try { localStorage.removeItem(CLE); } catch { /* rien à effacer */ } },
+    effacer() { try { localStorage.removeItem(CLE); return true; } catch { return false; } },
   };
   const element = (nom, texte, classe) => {
     const e = document.createElement(nom); if (texte) e.textContent = texte; if (classe) e.className = classe; return e;
@@ -65,7 +65,7 @@
         const max = Math.max(...p), liste = element('ul');
         p.forEach((v, i) => {
           const li = element('li', '', v === max ? 'af-choix' : ''), barre = element('i'); barre.style.width = `${(100 * v).toFixed(1)}%`;
-          li.append(element('span', titres[i]), element('span', `${nombre(100 * v)} %`), barre); liste.append(li);
+          li.append(element('span', titres[i] + (v === max ? ' (choisie)' : '')), element('span', `${nombre(100 * v)} %`), barre); liste.append(li);
         });
         bloc.append(liste); return bloc;
       }
@@ -83,9 +83,9 @@
           $('bilan').textContent = `Avec ${vus} exemples, le modèle réussit maintenant ${apres} phrases de validation sur ${total}, contre ${avant} au départ. Durée : ${nombre(secondes)} s.`;
           $('garde').textContent = memoire.ecrire(sauvegarde)
             ? 'Sa correction est gardée dans ce navigateur. Tu lui feras passer l’examen au chapitre 6.'
-            : 'Ton navigateur refuse de garder la correction. Tu ne pourras pas la retrouver au chapitre 6.';
+            : (memoire.lire() ? 'Ton navigateur refuse de garder cette correction. Le chapitre 6 utilisera celle de ton entraînement précédent.' : 'Ton navigateur refuse de garder la correction. Tu ne pourras pas la retrouver au chapitre 6.');
           $('details').hidden = false; dire('Entraînement terminé. Compare les deux réponses.');
-          if (demande) demander(demande);
+          demander($('phrase').value.trim() || demande);
         },
         reponse({ avant, apres, texte }) {
           $('reponses').replaceChildren(colonne('Avant l’entraînement', avant), colonne('Après l’entraînement', apres));
@@ -125,6 +125,11 @@
 
     retrouver(box) {
       const { $, dire, envoyer, apresCalcul } = socle(box, {
+        importe({ n, total, pareilles, sauvegarde }) {
+          if (!memoire.ecrire(sauvegarde)) { dire('Ton navigateur refuse de garder la correction.'); return; }
+          peindre();
+          dire(`Correction rechargée (${n} exemples). ${pareilles} réponses sur ${total} sont identiques à celles du chapitre 5.`);
+        },
         verifie({ n, total, pareilles }) {
           dire(pareilles === total
             ? `Modèle retrouvé. Entraîné avec ${n} exemples, il donne les mêmes réponses qu’au chapitre 5 sur les ${total} phrases de contrôle.`
@@ -142,15 +147,14 @@
         a.href = url; a.download = 'ma-correction.jgl'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
         dire('Fichier téléchargé.');
       });
-      $('effacer').addEventListener('click', () => { memoire.effacer(); peindre(); dire('Correction effacée de ce navigateur. Recharge ton fichier pour la retrouver.'); });
+      $('effacer').addEventListener('click', () => { const fait = memoire.effacer(); peindre(); dire(fait ? 'Correction effacée de ce navigateur. Recharge ton fichier pour la retrouver.' : 'Ton navigateur a refusé d’effacer la correction.'); });
       $('verifier').addEventListener('click', () => envoyer('verifier', { sauvegarde: memoire.lire() }));
       $('fichier').addEventListener('change', async (e) => {
         const f = e.target.files[0]; e.target.value = '';
         if (!f) return;
-        const t = f.size < 1e6 ? await f.arrayBuffer() : new ArrayBuffer(0);
-        if (t.byteLength < 8 || new Uint32Array(t.slice(0, 4))[0] !== 0x314c474a) { dire('Ce fichier n’est pas une correction de l’atelier.'); return; }
-        dire(memoire.ecrire(t) ? 'Correction rechargée. Vérifie qu’elle répond comme avant.' : 'Ton navigateur refuse de garder la correction.');
-        peindre();
+        if (f.size > 1e6) { dire('Ce fichier n’est pas une correction de l’atelier.'); return; }
+        // Le moteur vérifie le fichier en entier. La correction déjà gardée n'est remplacée qu'ensuite.
+        envoyer('importer', { sauvegarde: await f.arrayBuffer() });
       });
     },
   };
