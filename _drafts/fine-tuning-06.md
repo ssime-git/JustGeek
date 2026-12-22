@@ -64,6 +64,8 @@ Sur les 150 exemples de test, jamais vus à l’entraînement :
 
 Le gain est net, et il n’est pas dû au hasard : sans entraînement, le modèle répond souvent `alarm_set` quand on attendait `alarm_query`, la même confusion que dans le chapitre 2. Le détail du LoRA montre où il reste des erreurs : 14 sur 150. Sept se terminent sur `alarm_set`, et les autres confondent des classes voisines (`calendar_set` contre `calendar_query`, `alarm_set` contre `alarm_query`).
 
+{% include atelier-test.html %}
+
 ## Regarde les erreurs qui coûtent cher
 
 Un score global peut cacher une erreur grave. Sur un assistant qui pilote ton téléphone, une suppression injustifiée est pire qu’une question mal classée.

@@ -45,6 +45,8 @@ Quatre choses méritent un coup d’œil :
 - **L’empreinte des données** (`sha256`) : elle détecte si le fichier de départ a changé entre-temps.
 - **Trois prédictions de contrôle** : de quoi vérifier vite que le modèle rechargé répond comme avant.
 
+{% include atelier-archive.html %}
+
 Télécharge `experience.zip` avant de quitter la session. Si tu utilises MLflow, associe cette archive, le score et les minutes facturées au même essai. Garde le modèle de base séparé : il ne se stocke pas dans le même dossier.
 
 ## Vérifie la restauration

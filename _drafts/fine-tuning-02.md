@@ -112,6 +112,8 @@ Avec six exemples, chaque requête envoie **5,3 fois plus de texte** qu’une re
 
 Deux remarques pour ton propre essai. La liste des classes est écrite en clair, dans l’ordre utilisé pendant les mesures : changer cet ordre fait bouger le score de quelques points. Et le notebook garde ces trois mesures de côté. On les comparera à un modèle entraîné, sur les mêmes demandes.
 
+{% include atelier-consigne.html %}
+
 Avant de lancer quoi que ce soit, il reste une étape moins amusante : préparer des données propres. C’est le sujet du prochain chapitre. Si un même exemple se retrouve dans l’apprentissage et dans le test, le score montera sans que le modèle ait rien appris.
 
 ---

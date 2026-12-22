@@ -41,6 +41,8 @@ Tu dois obtenir **702**. Le contrôle compare les phrases sans casse ni ponctuat
 
 Deux paraphrases peuvent encore passer, et le contrôle ne le verra pas. Pour des tickets clients, sépare aussi les conversations par client ou par dossier avant de créer tes lots : deux messages du même dossier restent liés, même avec des mots différents.
 
+{% include atelier-doublons.html %}
+
 ## Sépare la consigne de la réponse
 
 Voilà le point qu’on oublie souvent. Le modèle lit toute la consigne, mais on calcule son erreur **uniquement sur la réponse attendue**. Sinon, il gagnerait des points en récitant la question qu’on vient de lui poser.

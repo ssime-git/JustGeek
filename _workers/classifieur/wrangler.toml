@@ -1,0 +1,11 @@
+# Prototype local : ne pas déployer sans accord de Sébastien.
+name = "justgeek-classifieur"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[ai]
+binding = "AI"
+
+[vars]
+ALLOWED_ORIGINS = "https://ssime-git.github.io"
