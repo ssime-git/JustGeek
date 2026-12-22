@@ -78,6 +78,18 @@ Passe à 4 exemples par lot et garde le même nombre d’exemples par mise à jo
 
 Note le temps **facturé** séparément du chronomètre ci-dessus, qui ne mesure que l’entraînement. Et récupère tes fichiers avant de fermer une session éphémère : la carte disparaît, pas la facture.
 
+## Fais-le à la main, dans cette page
+
+Qwen a besoin d’une carte graphique pour apprendre, mais la mécanique tient en trois idées : des poids qui partent de zéro, une erreur mesurée sur la bonne réponse, une correction appliquée dans le sens opposé. Le classifieur ci-dessous fait exactement cela sur les 480 mêmes phrases, en quelques centièmes de seconde dans ton navigateur, sans connexion.
+
+{% include atelier-entrainement.html %}
+
+**À essayer.**
+
+- Garde les 480 phrases et passe de 1 à 20 passes : la perte tombe de 0,99 à 0,03, pendant que l’exactitude sur les 72 phrases de validation reste entre 78 et 79 %. La perte mesure le confort sur les phrases déjà vues, pas la capacité à classer les suivantes.
+- Passe à 30 phrases : l’exactitude tombe à 53 % après 20 passes, et 43 % après une seule. Beaucoup de passes ne remplacent pas les exemples qui manquent.
+- Passe le pas à 0,50 : les poids bougent plus vite mais oscillent, l’exactitude finit à 76 %. Avec 0,05, il faut 20 passes pour approcher 79 %.
+
 Le modèle a vu 1 440 exemples (480 fois trois passes). A-t-il vraiment mieux classé, ou juste appris à répondre plus court ? On le mesure au chapitre suivant.
 
 ---
