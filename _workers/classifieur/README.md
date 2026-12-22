@@ -6,7 +6,10 @@ But : montrer comment un Worker Cloudflare garde la liaison Workers AI côté se
 
 - 12 tests Node avec une liaison IA simulée : validation, CORS, limite de débit locale, erreurs amont, les deux formes de réponse (`choices[].message.content` et `response`), serveur HTTP local réel, serveur de démonstration.
 - `wrangler deploy --dry-run` pour vérifier que la configuration et le paquet Worker sont acceptés par Cloudflare, sans déployer.
-- **Non vérifié** : un appel réel à Workers AI (pas de compte connecté, pas de déploiement). Le jour où ce sera autorisé, il faudra comparer les sorties de Gemma 4 sur le jeu de validation : les scores de la série ne s'appliquent pas à ce modèle.
+- **Appels réels à Workers AI** (REST, sans déployer le Worker), avec le prompt et les paramètres exacts du Worker (`temperature: 0`, `max_completion_tokens: 8`, `chat_template_kwargs: { enable_thinking: false }`). Sans `enable_thinking: false`, Gemma 4 place sa réflexion dans `reasoning_content` et laisse `content` vide avec `finish_reason: "length"`.
+  - Validation (72 demandes) : **60 bonnes réponses sur 72 (83,3 %)**, F1 macro 0,818, 0 réponse invalide.
+  - Test (150 demandes) : **127 bonnes réponses sur 150 (84,7 %)**, F1 macro 0,837, 0 réponse invalide, 0 suppression injustifiée.
+  - 222 appels, aucune erreur, environ 200 neurones consommés (sous l'allocation gratuite quotidienne de 10 000 neurones). Ce sont les scores de Gemma 4 sans entraînement ni exemples, pas ceux de Qwen fine-tuné dans la série.
 
 ## Routes
 
