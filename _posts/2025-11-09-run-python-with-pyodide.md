@@ -17,6 +17,7 @@ Type Python code below and press **Run**. Output appears in the panel under the 
 <div class="pyodide-cell">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>

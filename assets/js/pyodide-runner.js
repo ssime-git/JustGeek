@@ -141,6 +141,7 @@
     const textarea = cell.querySelector('textarea.pyodide-code');
     const runButton = cell.querySelector('[data-pyodide-action="run"]');
     const clearButton = cell.querySelector('[data-pyodide-action="clear"]');
+    const resetButton = cell.querySelector('[data-pyodide-action="reset"]');
     const outputEl = cell.querySelector('.pyodide-output');
     const statusEl = cell.querySelector('.pyodide-status');
 
@@ -155,6 +156,7 @@
       setStatus(statusEl, 'chargement de python…', 'info');
       runButton.disabled = true;
       if (clearButton) clearButton.disabled = true;
+      if (resetButton) resetButton.disabled = true;
       try {
         const pyodide = await ensurePyodideLoaded();
         setStatus(statusEl, 'exécution…', 'info');
@@ -244,8 +246,18 @@ stdout.getvalue(), stderr.getvalue(), success, plot_images
       } finally {
         runButton.disabled = false;
         if (clearButton) clearButton.disabled = false;
+        if (resetButton) resetButton.disabled = false;
       }
     });
+
+    if (resetButton) {
+      resetButton.addEventListener('click', () => {
+        textarea.value = textarea.defaultValue;
+        textarea.dispatchEvent(new Event('input')); // Monaco follows, see monaco-readonly.js
+        clearOutput(outputEl);
+        setStatus(statusEl, 'script d’origine rétabli', 'info');
+      });
+    }
 
     if (clearButton) {
       clearButton.addEventListener('click', () => {

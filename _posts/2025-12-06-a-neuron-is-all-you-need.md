@@ -26,6 +26,7 @@ Let's verify your environment is working:
 <div class="pyodide-cell" id="cell-setup">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -87,6 +88,7 @@ We'll assign weights to show how much each factor matters:
 <div class="pyodide-cell" id="cell-linear">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -136,6 +138,7 @@ Let's see it in action:
 <div class="pyodide-cell" id="cell-sigmoid">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -170,6 +173,7 @@ Let's plot the sigmoid function to understand its behavior:
 <div class="pyodide-cell" id="cell-sigmoid-viz">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -226,6 +230,7 @@ Now let's package everything into a reusable neuron function:
 <div class="pyodide-cell" id="cell-complete-neuron">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -296,6 +301,7 @@ Let's visualize this problem:
 <div class="pyodide-cell" id="cell-xor-data">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -348,6 +354,7 @@ Let's see what happens when we try:
 <div class="pyodide-cell" id="cell-single-neuron-xor">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -396,6 +403,7 @@ Let's see exactly why a single neuron fails by plotting its decision boundary:
 <div class="pyodide-cell" id="cell-decision-boundary">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -494,6 +502,7 @@ Let's implement this network:
 <div class="pyodide-cell" id="cell-two-layer">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -546,6 +555,7 @@ print("Let's see what each hidden neuron learned...")
 <div class="pyodide-cell" id="cell-hidden-analysis">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -602,6 +612,7 @@ print("     → This computes: OR AND (NOT AND) = XOR")
 <div class="pyodide-cell" id="cell-xor-solution">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -648,6 +659,7 @@ print("\n🎉 SUCCESS! Two neurons solved what one neuron couldn't!")
 <div class="pyodide-cell" id="cell-nonlinear-boundary">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -721,6 +733,7 @@ Before we tackle learning, let's clean up our code. Instead of processing one sa
 <div class="pyodide-cell" id="cell-matrix-form">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -768,6 +781,7 @@ print("\n✓ Same computation, cleaner code!")
 <div class="pyodide-cell" id="cell-batch">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -839,6 +853,7 @@ MSE = (1/n) × Σ(prediction - target)²
 <div class="pyodide-cell" id="cell-mse">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -889,6 +904,7 @@ print("\n✓ Very low loss = our weights are excellent!")
 <div class="pyodide-cell" id="cell-random-loss">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -976,6 +992,7 @@ This is a **derivative**, and because our network is a chain of functions (input
 <div class="pyodide-cell" id="cell-backward">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -1037,6 +1054,7 @@ print("                       Positive gradient = decrease weight")
 <div class="pyodide-cell" id="cell-backprop-full">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -1099,6 +1117,7 @@ Now let's put everything together: forward pass, loss calculation, backpropagati
 <div class="pyodide-cell" id="cell-network-class">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -1197,6 +1216,7 @@ print("  Includes: forward pass, backprop, gradient descent")
 <div class="pyodide-cell" id="cell-train">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>
@@ -1283,6 +1303,7 @@ print("\n🎉 The network learned to solve XOR from scratch!")
 <div class="pyodide-cell" id="cell-visualize-learning">
   <div class="pyodide-controls">
     <button type="button" data-pyodide-action="run">▶ Run</button>
+    <button type="button" data-pyodide-action="reset">↺ Reset</button>
     <button type="button" data-pyodide-action="clear">✕ Clear</button>
     <span class="pyodide-status" aria-live="polite"></span>
   </div>

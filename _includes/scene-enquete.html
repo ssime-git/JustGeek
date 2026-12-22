@@ -1,0 +1,16 @@
+<section class="ma-scene" data-fig="enquete" aria-label="Enquête : qui s’est trompé ?">
+  <p class="ma-titre">Pose la question, puis mène l’enquête</p>
+  <p class="ma-aide">Ton réveil est déjà réglé à 7 h.</p>
+  <div class="ma-corps">
+    <p class="ma-bulle">« Mon réveil est déjà réglé pour sept heures ? »</p>
+    <div class="ma-actions" style="margin-top:1rem"><button type="button" class="ma-fort" data-envoyer>Envoyer à l’agent</button></div>
+    <div class="ma-chaine">
+      <button type="button" data-maillon="modele" disabled><strong>Modèle</strong><span>choisit une action</span></button>
+      <button type="button" data-maillon="programme" disabled><strong>Programme</strong><span>appelle une fonction</span></button>
+      <button type="button" data-maillon="horloge" disabled><strong>Horloge</strong><span>garde les alarmes</span></button>
+    </div>
+    <p class="ma-bulle ma-reponse" hidden>« C’est fait, j’ai ajouté une alarme à 7 h. »</p>
+    <div class="ma-question" hidden><p>Qui s’est trompé ?</p><div class="ma-actions"><button type="button" data-accuse="modele">Le modèle</button><button type="button" data-accuse="programme">Le programme</button><button type="button" data-accuse="horloge">L’horloge</button></div></div>
+  </div>
+  <p class="ma-verdict" aria-live="polite"></p>
+</section>
