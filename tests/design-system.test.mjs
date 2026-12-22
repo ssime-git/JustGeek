@@ -14,6 +14,7 @@ const SHEETS = [
   'assets/css/codecoach-2026.css',
   'assets/css/rag-interactive.css',
   'assets/css/transformer-demo.css',
+  'assets/css/lecture.css',
 ];
 
 // keep newlines so reported line numbers match the source file

@@ -1,0 +1,16 @@
+<section class="ma-scene" data-fig="memoire" aria-label="Ce que Qwen garde d’une conversation à l’autre">
+  <p class="ma-titre">Que reste-t-il demain matin ?</p>
+  <p class="ma-aide">Les deux Qwen ont vu les mêmes exemples. Ouvre une nouvelle conversation, sans rien leur redonner.</p>
+  <div class="ma-corps ma-memoire">
+    <div class="ma-carte"><h4>Exemples dans la consigne</h4><ul>
+      <li class="ma-perdu">« … déjà réglé pour sept heures ? » → <code>alarm_query</code></li>
+      <li class="ma-perdu">« Tu peux me réveiller… ? » → <code>alarm_set</code></li>
+      <li>Poids d’origine<div class="ma-poids" data-poids="" aria-hidden="true"></div></li></ul></div>
+    <div class="ma-carte"><h4>Fine-tuning</h4><ul>
+      <li class="ma-perdu">« … déjà réglé pour sept heures ? » → <code>alarm_query</code></li>
+      <li class="ma-perdu">« Tu peux me réveiller… ? » → <code>alarm_set</code></li>
+      <li>Poids ajustés<div class="ma-poids" data-poids="1 4 5 8 10 13" aria-hidden="true"></div></li></ul></div>
+  </div>
+  <p class="ma-verdict" aria-live="polite"></p>
+  <div class="ma-actions"><button type="button" class="ma-fort" data-nouvelle></button></div>
+</section>

@@ -40,7 +40,7 @@ Teintes : utilise `color-mix(in srgb, var(--token) N%, transparent)` plutôt qu'
 
 7. Les attributs `style="…"` des pages, articles, layouts et includes ne contiennent ni couleur brute, ni `border-radius`, ni `font-family`.
 
-Feuilles couvertes : `css/main.css`, `assets/css/agent-demos.css`, `codecoach-2026.css`, `rag-interactive.css`, `transformer-demo.css`.
+Feuilles couvertes : `css/main.css`, `assets/css/agent-demos.css`, `codecoach-2026.css`, `rag-interactive.css`, `transformer-demo.css`, `lecture.css`.
 
 **Hors couverture** : les styles générés en JavaScript (`assets/js/*`) ne sont pas vérifiés. Ils doivent eux aussi utiliser `var(--…)` ; par exemple, la heatmap d'attention utilise `color-mix(… var(--accent) …)`.
 

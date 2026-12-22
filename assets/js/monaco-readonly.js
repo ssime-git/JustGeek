@@ -186,6 +186,14 @@
 
     editor.getModel()?.updateOptions({ bracketColorizationOptions: { enabled: false, independentColorPoolPerBracketType: false } });
     editor.onDidChangeModelContent(() => { textarea.value = editor.getValue(); });
+    // Reset button: executeEdits (not setValue) so Ctrl+Z brings the reader's code back.
+    textarea.addEventListener('input', () => {
+      const text = textarea.value.replace(/^\n/, '').replace(/\n+$/, '');
+      if (text === editor.getValue()) return;
+      editor.pushUndoStop();
+      editor.executeEdits('reset', [{ range: editor.getModel().getFullModelRange(), text }]);
+      editor.pushUndoStop();
+    });
     textarea.hidden = true;
     textarea.dataset.monacoEnhanced = 'true';
   }

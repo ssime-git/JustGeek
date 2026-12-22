@@ -515,6 +515,7 @@ else:
 </textarea>
   <div class="pyodide-controls">
     <button data-pyodide-action="run">Exécuter</button>
+    <button data-pyodide-action="reset">Réinitialiser</button>
     <button data-pyodide-action="clear">Effacer</button>
     <span class="pyodide-status"></span>
   </div>

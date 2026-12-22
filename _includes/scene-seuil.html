@@ -1,0 +1,9 @@
+<section class="ma-scene" data-fig="seuil" aria-label="Calculer le nombre de requêtes pour amortir l’essai">
+  <p class="ma-titre">À partir de combien de requêtes est-ce rentable ?</p>
+  <p class="ma-aide">La session coûte une fois. L’économie se répète à chaque requête. Exemple fictif, à 0,40 $ de l’heure.</p>
+  <div class="ma-corps ma-labo"><div class="ma-plan"></div><div>
+    <label class="ma-reglage"><span>Minutes facturées <output></output></span><input type="range" min="5" max="120" step="5" value="45" data-min></label>
+    <label class="ma-reglage"><span>Économie par requête <output></output></span><input type="range" min="0" max="6" value="2" data-eco></label>
+    <p class="ma-grand"></p></div></div>
+  <p class="ma-verdict" aria-live="polite"></p>
+</section>

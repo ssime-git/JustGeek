@@ -1191,6 +1191,7 @@ pre code {
 
 .pyodide-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin: 14px 0;
@@ -1214,13 +1215,15 @@ pre code {
 .pyodide-controls button:hover:not(:disabled) { opacity: .85; }
 .pyodide-controls button:disabled { opacity: .5; cursor: wait; }
 
-.pyodide-controls button[data-pyodide-action="clear"] {
+.pyodide-controls button[data-pyodide-action="clear"],
+.pyodide-controls button[data-pyodide-action="reset"] {
   background: transparent;
   color: var(--soft);
   border-color: var(--line);
 }
 
-.pyodide-controls button[data-pyodide-action="clear"]:hover:not(:disabled) {
+.pyodide-controls button[data-pyodide-action="clear"]:hover:not(:disabled),
+.pyodide-controls button[data-pyodide-action="reset"]:hover:not(:disabled) {
   opacity: 1;
   color: var(--ink);
   border-color: var(--ink);
