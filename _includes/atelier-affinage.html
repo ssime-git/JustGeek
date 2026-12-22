@@ -1,0 +1,43 @@
+<section class="ma-scene af" data-affinage="entrainer" data-calcul="{{ '/assets/finetune/travailleur.js' | relative_url }}" aria-labelledby="af-titre">
+<p class="ma-titre" id="af-titre">Entraîne un modèle, ici</p>
+<p class="ma-aide">Tout se passe sur ton appareil. Tes phrases ne sont envoyées nulle part.</p>
+<div class="ma-corps">
+<div data-accueil>
+<button type="button" class="ma-fort" data-charger>Télécharger le modèle (20 Mo)</button>
+</div>
+<p class="af-etat" data-etat role="status"></p>
+<progress data-avancement max="1" value="0" hidden aria-label="Avancement"></progress>
+<div data-banc hidden>
+<div class="af-etape">
+<h3>1. Pose-lui une question</h3>
+<form class="af-question" data-question>
+<label for="af-phrase">Ta phrase</label>
+<input id="af-phrase" data-phrase type="text" maxlength="200" autocomplete="off" value="Mon réveil est déjà réglé pour sept heures ?">
+<button type="submit">Demander</button>
+</form>
+<div class="ma-actions af-exemples">
+<button type="button" data-exemple>Tu peux me réveiller à sept heures ?</button>
+<button type="button" data-exemple>Je ne vais plus chez le dentiste jeudi.</button>
+<button type="button" data-exemple>Donne-moi l’heure de mon réveil.</button>
+<button type="button" data-exemple>Tu pourrais me tirer du lit à six heures demain ?</button>
+</div>
+<div class="af-reponses" data-reponses role="group"></div>
+</div>
+<div class="af-etape">
+<h3>2. Donne-lui des exemples</h3>
+<p>Chaque exemple est une phrase avec la bonne action. Combien lui en montres-tu ?</p>
+<div class="ma-actions">
+<button type="button" data-n="30" aria-pressed="false">30</button>
+<button type="button" data-n="120" aria-pressed="false">120</button>
+<button type="button" data-n="480" aria-pressed="true">480</button>
+<button type="button" class="ma-fort" data-entrainer>Entraîner</button>
+</div>
+<p class="af-bilan" data-bilan aria-live="polite"></p>
+<p data-garde></p>
+<details data-details hidden><summary>Voir ses progrès, passe après passe</summary><ol data-passes></ol></details>
+</div>
+</div>
+</div>
+<noscript><p>Cet atelier a besoin de JavaScript. Sans lui, tu peux entraîner Qwen avec le notebook.</p></noscript>
+</section>
+<script src="{{ '/assets/js/affinage.js' | relative_url }}" defer></script>

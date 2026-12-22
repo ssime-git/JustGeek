@@ -70,7 +70,7 @@
     const vide = () => lignes.forEach(l => { delete l.dataset.fait; boutons(l).forEach(b => { b.className = ''; b.disabled = false; }); });
     function debut() {
       masque = false; vide();
-      lignes.forEach(l => l.classList.remove('ma-masque'));
+      lignes.forEach(l => { l.classList.remove('ma-masque'); l.querySelector('.ma-mots').removeAttribute('aria-hidden'); });
       cacher.hidden = revoir.hidden = true;
       verdict(s, 'Choisis une action pour chaque phrase.');
     }
@@ -93,7 +93,7 @@
     }));
     cacher.onclick = () => {
       masque = true; vide(); cacher.hidden = true;
-      lignes.forEach(l => l.classList.add('ma-masque'));
+      lignes.forEach(l => { l.classList.add('ma-masque'); l.querySelector('.ma-mots').setAttribute('aria-hidden', 'true'); });
       const [a, b] = boutons(lignes[0]);
       a.classList.add('ma-juste'); a.disabled = b.disabled = true;
       verdict(s, 'Je t’apprends que la première veut dire « consulter ». Et la deuxième ?');
@@ -269,7 +269,7 @@
         verdict(s, 'Nouveau pari.');
         demande(hausse => {
           montre(2, 64, 464);
-          verdict(s, (hausse ? 'Gagné' : 'Perdu') + ' : 64 %. Huit points de mieux, contre 5,3 fois plus de tokens à chaque requête.');
+          verdict(s, (hausse ? 'Gagné' : 'Perdu') + ' : 64 %. Huit points de mieux, mais 5,3 fois plus de tokens pour la demande mesurée.');
           actions.replaceChildren();
         });
       }));
@@ -329,13 +329,13 @@
     const maj = () => {
       const libre = +input.value, ok = pic => libre >= pic;
       s.querySelector('output').textContent = nb(libre, 2) + ' Gio';
-      [[lora, 3.75, '91,7'], [qlora, 2.77, '88,9']].forEach(([b, pic, score]) => {
-        b.pleine(pic / MAX * 100, ok(pic) ? '✓ ça passe' : '✕ ça déborde', 'pic ' + nb(pic, 2) + ' Gio · ' + score + ' % sur la validation', ok(pic) ? 'ma-vert' : '');
+      [[lora, 3.48, '91,7'], [qlora, 2.27, '90,3']].forEach(([b, pic, score]) => {
+        b.pleine(pic / MAX * 100, ok(pic) ? 'sous ta limite' : 'au-dessus', 'pic ' + nb(pic, 2) + ' Gio · ' + score + ' % sur la validation', ok(pic) ? 'ma-vert' : '');
         b.repere(libre / MAX * 100);
       });
-      verdict(s, ok(3.75) ? 'Les deux passent. Autant garder LoRA : il gagne trois points sur la validation.'
-        : ok(2.77) ? 'Seul QLoRA passe. Tu paies cette place de trois points sur la validation.'
-        : 'Aucun des deux ne passe. Il faut réduire les lots ou changer de carte.');
+      verdict(s, ok(3.48) ? 'Les deux pics sont sous ta limite. Commence par LoRA : il s’entraîne deux fois plus vite, pour un score équivalent.'
+        : ok(2.27) ? 'Seul le pic de QLoRA est sous ta limite. Tu paies cette place en temps : l’entraînement dure deux fois plus longtemps.'
+        : 'Les deux pics dépassent ta limite. Il faut réduire les lots ou changer de carte.');
     };
     input.oninput = maj;
     maj();
@@ -381,7 +381,7 @@
       clearInterval(horloge);
       affiche();
       const t = total();
-      verdict(s, nb(t, 1) + ' minutes facturées, dont 21 secondes d’entraînement. ' + (parts.train ? 'Le reste, c’est du chargement, une faute de frappe et de l’attente.' : 'Et l’entraînement n’a pas commencé.'));
+      verdict(s, nb(t, 1) + ' minutes facturées' + (parts.train ? ', dont ' + nb(parts.train * 60) + ' secondes d’entraînement. ' : '. ') + (parts.train ? 'Le reste, c’est du chargement, une faute de frappe et de l’attente.' : 'L’entraînement n’a pas commencé.'));
       code.querySelectorAll('button').forEach(b => b.disabled = true);
       actions.replaceChildren(bouton('Rejouer', '', pret));
     }
@@ -448,7 +448,7 @@
       e.currentTarget.remove();
       input.disabled = true;
       barres.hidden = false;
-      [['Base, consigne seule', 40, 'ma-neutre'], ['LoRA', 90.7, ''], ['QLoRA 4 bits', 88.7, '']].forEach(([nom, v, cls]) => {
+      [['Base, consigne seule', 40, 'ma-neutre'], ['Base, 6 exemples', 58, 'ma-neutre'], ['LoRA', 90.7, ''], ['QLoRA 4 bits', 88.7, '']].forEach(([nom, v, cls]) => {
         const b = barre(nom);
         barres.append(b);
         b.pleine(0, '', '', cls);
@@ -511,7 +511,7 @@
       const fin = gain ? Math.min(N, COUT / gain) : N;
       plan.querySelector('[data-cout]').setAttribute('d', 'M0 ' + y(cout) + 'H100');
       plan.querySelector('[data-gain]').setAttribute('d', 'M0 100L' + fin / N * 100 + ' ' + y(gain * fin));
-      const seuil = gain ? Math.round(cout / gain) : Infinity;
+      const seuil = gain ? Math.ceil(cout / gain - 1e-9) : Infinity;
       pion.hidden = seuil > N;
       if (seuil <= N) Object.assign(pion.style, { left: seuil / N * 100 + '%', top: y(cout) + '%' });
       grand.textContent = gain ? nb(seuil) : 'Jamais';

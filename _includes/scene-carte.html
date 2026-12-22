@@ -1,6 +1,6 @@
 <section class="ma-scene" data-fig="carte" aria-label="Faire tenir l’entraînement en mémoire">
   <p class="ma-titre">Est-ce que ça tient sur ta carte ?</p>
-  <p class="ma-aide">Règle la mémoire libre de ton GPU. Les pics viennent de la mesure sur la RTX 3070 Ti.</p>
+  <p class="ma-aide">Règle la mémoire libre de ton GPU et compare-la aux pics mesurés sur la RTX 3070 Ti. Garde une marge : ces pics ne comptent que la mémoire réservée par PyTorch pour ses calculs.</p>
   <div class="ma-corps ma-barres"></div>
   <label class="ma-reglage"><span>Mémoire libre <output></output></span><input type="range" min="2" max="5" step="0.05" value="3"></label>
   <p class="ma-verdict" aria-live="polite"></p>

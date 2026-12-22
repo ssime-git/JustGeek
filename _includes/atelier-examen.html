@@ -1,0 +1,19 @@
+<section class="ma-scene af" data-affinage="examiner" data-calcul="{{ '/assets/finetune/travailleur.js' | relative_url }}" aria-labelledby="ax-titre">
+<p class="ma-titre" id="ax-titre">Fais passer l’examen à ton modèle</p>
+<p class="ma-aide">Les 150 phrases du test. Il n’en a vu aucune pendant l’entraînement.</p>
+<div class="ma-corps">
+<p data-absent>Tu n’as pas encore de modèle entraîné dans ce navigateur. <a href="{{ '/fine-tuning/5/#ton-premier-fine-tuning' | relative_url }}">Entraîne-le au chapitre 5</a>, puis reviens ici.</p>
+<div data-pret hidden>
+<button type="button" class="ma-fort" data-examiner>Ouvrir l’examen</button>
+</div>
+<p class="af-etat" data-etat role="status"></p>
+<progress data-avancement max="1" value="0" hidden aria-label="Avancement"></progress>
+<div data-resultat hidden>
+<p class="af-bilan" data-note></p>
+<p data-suppressions></p>
+<details><summary data-nb-erreurs>Lire ses erreurs</summary><ul data-erreurs></ul></details>
+</div>
+</div>
+<noscript><p>Cet atelier a besoin de JavaScript. Les résultats sont dans le tableau plus bas.</p></noscript>
+</section>
+<script src="{{ '/assets/js/affinage.js' | relative_url }}" defer></script>
