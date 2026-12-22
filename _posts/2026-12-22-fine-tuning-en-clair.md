@@ -21,7 +21,7 @@ Un assistant de téléphone doit choisir entre six actions, comme créer une ala
 
 L’entraînement complet a pris environ 25 secondes sur un ordinateur portable récent, sans carte graphique. Compte davantage sur un téléphone.
 
-Essaie aussi avec 30 exemples. Le modèle progresse beaucoup moins : il a besoin de voir assez de cas différents.
+Essaie aussi avec 30 exemples. Le modèle progresse beaucoup moins : il a besoin de voir assez de cas différents. Dans nos essais, il se trompe encore sur « mon réveil est déjà réglé pour sept heures », et il est sûr de lui à 99 %. Un pourcentage élevé ne veut donc pas dire que la réponse est juste.
 
 ## Ce que tu y gagnes
 
