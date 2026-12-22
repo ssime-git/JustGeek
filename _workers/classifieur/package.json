@@ -1,0 +1,9 @@
+{
+  "name": "justgeek-classifieur",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dev": "node dev/serve.mjs"
+  }
+}

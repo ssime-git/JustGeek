@@ -1,0 +1,56 @@
+<div class="jg-lab" data-lab="archive">
+<style>
+.jg-lab{margin:1.8rem 0;padding:clamp(14px,4vw,26px);border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);font-family:var(--font-sans);font-size:16px;line-height:1.5}
+.jg-lab .jg-kicker{font-family:var(--font-mono);font-size:var(--label);font-weight:500;color:var(--accent);letter-spacing:var(--track);text-transform:uppercase}
+.jg-lab h3{margin:.35em 0 .6em;font-size:1.15rem}
+.jg-lab .jg-checks{display:grid;gap:6px;margin:8px 0 12px}
+.jg-lab .jg-check{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid var(--line);cursor:pointer}
+.jg-lab .jg-check input{accent-color:var(--accent);min-height:22px;margin-top:2px}
+.jg-lab .jg-check span{flex:1}
+.jg-lab .jg-check em{font-style:normal;font-family:var(--font-mono);font-size:12px;color:var(--soft);white-space:nowrap}
+.jg-lab .jg-out{border-top:1px solid var(--line);padding-top:12px;font-variant-numeric:tabular-nums}
+.jg-lab .jg-out strong{display:block;font-size:1.05rem;margin-bottom:4px}
+.jg-lab .jg-out ul{margin:6px 0 0;padding-left:1.1em;color:var(--soft)}
+.jg-lab .jg-out li{color:var(--accent)}
+.jg-lab .jg-out.ok strong{color:var(--success)}
+.jg-lab small{display:block;color:var(--soft);margin-top:10px}
+</style>
+<div class="jg-kicker">07 / Le sac de sauvegarde</div>
+<h3>Coche ce que tu emportes avant de fermer la session</h3>
+<div class="jg-checks" data-checks></div>
+<div class="jg-out" data-out aria-live="polite"></div>
+<small>Le modèle de base reste séparé : on note sa révision et son nom, on ne le range pas dans l’archive. L’archive mesurée pèse 4,2 Mo.</small>
+<noscript>Sans JavaScript : l’archive experience.zip pèse 4,2 Mo et contient l’adaptateur (2,1 Mo), le tokenizer recopié et le fichier de mesures (révision, versions, empreinte sha256, trois prédictions de contrôle). Le modèle de base d’environ 1 Go reste séparé.</noscript>
+<script>
+(() => {
+  const box = document.currentScript.closest('.jg-lab');
+  const ITEMS = [{"id": "adapter", "label": "Poids de l’adaptateur LoRA (2,1 Mo)", "required": true, "size": "2,1 Mo"}, {"id": "tokenizer", "label": "Tokenizer recopié dans le dossier", "required": true, "size": ""}, {"id": "versions", "label": "Versions des bibliothèques (torch, transformers, peft…)", "required": true, "size": ""}, {"id": "sha", "label": "Empreinte sha256 des données de départ", "required": true, "size": ""}, {"id": "control", "label": "Trois prédictions de contrôle", "required": true, "size": ""}, {"id": "base", "label": "Poids du modèle de base Qwen2.5-0.5B-Instruct", "required": false, "size": "≈ 1 Go"}];
+  const q = s => box.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  q('[data-checks]').innerHTML = ITEMS.map(it =>
+    '<label class="jg-check"><input type="checkbox" data-item="' + it.id + '"' + (it.required ? ' checked' : '') + '>' +
+    '<span>' + esc(it.label) + '</span>' + (it.size ? '<em>' + it.size + '</em>' : '') + '</label>').join('');
+  const boxes = [...box.querySelectorAll('[data-item]')];
+  function render() {
+    const on = new Set(boxes.filter(b => b.checked).map(b => b.dataset.item));
+    const missing = ITEMS.filter(it => it.required && !on.has(it.id));
+    const hasBase = on.has('base');
+    const out = q('[data-out]');
+    if (!missing.length && !hasBase) {
+      out.className = 'jg-out ok';
+      out.innerHTML = '<strong>Archive valide : 4,2 Mo mesurés.</strong>Adaptateur, tokenizer et mesures réunis. Avec la même révision de Qwen et la même règle de décodage, la restauration peut être rejouée.' +
+        '<ul><li>Contrôle : les trois prédictions de contrôle doivent être identiques après rechargement.</li></ul>';
+    } else if (hasBase) {
+      out.className = 'jg-out';
+      out.innerHTML = '<strong>Le modèle de base n’entre pas dans l’archive.</strong>Tu partirais avec environ 1 Go de poids en trop. Note seulement son nom et sa révision ; l’adaptateur et les mesures suffisent pour le recharger.';
+    } else {
+      out.className = 'jg-out';
+      out.innerHTML = '<strong>Restauration incomplète.</strong>Il manque :<ul>' +
+        missing.map(it => '<li>' + esc(it.label) + '</li>').join('') + '</ul>';
+    }
+  }
+  boxes.forEach(b => b.addEventListener('change', render));
+  render();
+})();
+</script>
+</div>

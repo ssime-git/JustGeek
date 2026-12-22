@@ -1,0 +1,79 @@
+<div class="jg-lab" data-lab="consigne">
+<style>
+.jg-lab{margin:1.8rem 0;padding:clamp(14px,4vw,26px);border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);font-family:var(--font-sans);font-size:16px;line-height:1.5}
+.jg-lab .jg-kicker{font-family:var(--font-mono);font-size:var(--label);font-weight:500;color:var(--accent);letter-spacing:var(--track);text-transform:uppercase}
+.jg-lab h3{margin:.35em 0 .6em;font-size:1.15rem}
+.jg-lab .jg-modes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.jg-lab button{font-family:var(--font-mono);font-size:var(--label);font-weight:500;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:var(--radius);padding:.55rem .8rem;cursor:pointer;background:transparent;color:var(--ink)}
+.jg-lab button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.jg-lab button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.jg-lab .jg-score{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--font-mono);font-size:14px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 12px}
+.jg-lab .jg-score strong{color:var(--accent)}
+.jg-lab .jg-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.jg-lab .jg-item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:8px 10px;border:1px solid var(--line)}
+.jg-lab .jg-item.ok{border-left:1px solid var(--success)}
+.jg-lab .jg-item.no{border-left:1px solid var(--accent)}
+.jg-lab .jg-text{font-size:15px}
+.jg-lab .jg-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;font-family:var(--font-mono);font-size:12px}
+.jg-lab .jg-tag{padding:1px 5px;border:1px solid var(--line)}
+.jg-lab .jg-tag.pred-no{color:var(--accent);border-color:var(--accent)}
+.jg-lab .jg-tag.pred-ok{color:var(--success);border-color:var(--success)}
+.jg-lab small{display:block;color:var(--soft);margin-top:10px}
+.jg-lab .jg-note{margin:10px 0 0;color:var(--soft)}
+</style>
+<div class="jg-kicker">02 / La consigne sur 72 exemples réels</div>
+<h3>Change de méthode, regarde les erreurs bouger</h3>
+<div class="jg-modes" role="group" aria-label="Méthode de classification">
+<button type="button" data-mode="0" aria-pressed="true">0 exemple</button>
+<button type="button" data-mode="2" aria-pressed="false">2 exemples</button>
+<button type="button" data-mode="6" aria-pressed="false">6 exemples</button>
+<button type="button" data-mode="lora" aria-pressed="false">LoRA</button>
+</div>
+<div class="jg-score"><span data-score></span><span data-tokens></span></div>
+<ul class="jg-list" data-list></ul>
+<p class="jg-note" data-note></p>
+<small>Dix exemples réels de validation choisis pour leurs bascules. Le score et le compteur portent sur les 72 exemples de validation mesurés. « 2 exemples » donne seulement deux classes au modèle.</small>
+<noscript>Sans JavaScript : sans exemple, 40 bonnes réponses sur 72 (56 %) ; avec 2 exemples, 34 sur 72 (47 %) ; avec 6 exemples, 46 sur 72 (64 %) ; avec LoRA, 66 sur 72 (92 %).</noscript>
+<script>
+(() => {
+  const box = document.currentScript.closest('.jg-lab');
+  const DATA = {"classes": ["alarm_set", "alarm_query", "calendar_set", "calendar_query", "calendar_remove", "datetime_query"], "true": "012134451423530013420255030252313450124124412055513404234105502134323510", "modes": {"0": "022032420420500001400255020321202150024024403055503404204205500004332200", "2": "202022420420220020420255220222502552225225402055222405224202502024322202", "6": "011034431421510011410055130131303450124124402055513405124005500014133301", "lora": "002134451423530013420255030252303450124024412055513404224005502134322510"}, "featured": [{"i": 7, "text": "combien de semaines reste-t-il pour noël", "true": 5}, {"i": 11, "text": "ai-je des rappels en attente", "true": 3}, {"i": 13, "text": "s'il vous plaît dites-moi les rappels en attente", "true": 3}, {"i": 16, "text": "prochaine alarme", "true": 1}, {"i": 17, "text": "ai-je des rappels aujourd'hui", "true": 3}, {"i": 24, "text": "alertez-moi dans trois heures", "true": 0}, {"i": 27, "text": "rappelle-moi la prochaine fête nationale", "true": 2}, {"i": 28, "text": "quel jour de la semaine est le vingt-sept juin de cette année", "true": 5}, {"i": 31, "text": "est-ce que j'ai mis une alarme pour se réveiller le matin", "true": 1}, {"i": 68, "text": "quel est mon programme d'événements demain", "true": 3}], "tokens": {"0": 87, "2": 211, "6": 464, "lora": 87}};
+  const q = s => box.querySelector(s);
+  const buttons = [...box.querySelectorAll('[data-mode]')];
+  let mode = '0';
+  const fmt = (n, d=1) => n.toLocaleString('fr-FR', {minimumFractionDigits:d, maximumFractionDigits:d});
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function score(pred, trueStr) {
+    let ok = 0;
+    for (let i = 0; i < trueStr.length; i++) if (pred[i] === trueStr[i]) ok++;
+    return ok;
+  }
+  function render() {
+    const pred = DATA.modes[mode], total = DATA.true.length;
+    const ok = score(pred, DATA.true);
+    q('[data-score]').innerHTML = '<strong>' + ok + ' / ' + total + '</strong> bonnes réponses (' + fmt(100*ok/total) + ' %)';
+    const tokens = DATA.tokens[mode];
+    q('[data-tokens]').textContent = tokens + ' tokens par requête';
+    let cal = 0;
+    for (let i = 0; i < pred.length; i++) if (pred[i] === String(DATA.classes.indexOf('calendar_set'))) cal++;
+    q('[data-note]').textContent = mode === '2'
+      ? 'Avec seulement alarm_set et alarm_query montrés, le modèle répond calendar_set ' + cal + ' fois sur 72.'
+      : (mode === 'lora'
+        ? 'Après entraînement, le modèle ne reçoit presque plus d’exemples dans la requête. Il a appris des poids.'
+        : 'Même consigne, mêmes 72 demandes. Seul le nombre d’exemples change.');
+    q('[data-list]').innerHTML = DATA.featured.map((ex, k) => {
+      const pr = Number(pred[ex.i]);
+      const good = pr === ex.true;
+      const pName = pr === 6 ? 'INVALIDE' : DATA.classes[pr];
+      return '<li class="jg-item ' + (good ? 'ok' : 'no') + '">' +
+        '<span class="jg-text">' + esc(ex.text) + '</span>' +
+        '<span class="jg-tags"><span class="jg-tag">attendu ' + DATA.classes[ex.true] + '</span>' +
+        '<span class="jg-tag ' + (good ? 'pred-ok' : 'pred-no') + '">prédit ' + pName + '</span></span></li>';
+    }).join('');
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  }
+  buttons.forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; render(); }));
+  render();
+})();
+</script>
+</div>

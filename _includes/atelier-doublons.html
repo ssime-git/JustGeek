@@ -1,0 +1,80 @@
+<div class="jg-lab" data-lab="doublons">
+<style>
+.jg-lab{margin:1.8rem 0;padding:clamp(14px,4vw,26px);border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);font-family:var(--font-sans);font-size:16px;line-height:1.5}
+.jg-lab .jg-kicker{font-family:var(--font-mono);font-size:var(--label);font-weight:500;color:var(--accent);letter-spacing:var(--track);text-transform:uppercase}
+.jg-lab h3{margin:.35em 0 .6em;font-size:1.15rem}
+.jg-lab .jg-form{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.jg-lab input[type=text]{flex:1 1 260px;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);color:var(--ink);font-family:var(--font-sans);font-size:16px}
+.jg-lab input[type=text]:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+.jg-lab button{font-family:var(--font-mono);font-size:var(--label);font-weight:500;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:var(--radius);padding:.6rem .85rem;cursor:pointer;background:transparent;color:var(--ink)}
+.jg-lab button.primary{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.jg-lab button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.jg-lab .jg-presets{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.jg-lab .jg-presets button{text-transform:none;letter-spacing:0;font-family:var(--font-sans);font-size:14px;padding:.4rem .65rem}
+.jg-lab .jg-result{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.jg-lab .jg-key{font-family:var(--font-mono);font-size:13px;color:var(--soft);word-break:break-all}
+.jg-lab .jg-verdict{font-weight:600}
+.jg-lab .jg-verdict.hit{color:var(--accent)}
+.jg-lab .jg-verdict.miss{color:var(--soft)}
+.jg-lab .jg-counts{font-family:var(--font-mono);font-size:13px;color:var(--soft)}
+.jg-lab small{display:block;color:var(--soft);margin-top:10px}
+</style>
+<div class="jg-kicker">03 / Le contrôle des 702 demandes</div>
+<h3>Tape une demande, découvre si elle est déjà dans un lot</h3>
+<div class="jg-form">
+<input type="text" data-input aria-label="Demande à vérifier" placeholder="Ex. : quel jour sommes nous" autocomplete="off">
+<button type="button" class="primary" data-check>Vérifier</button>
+</div>
+<div class="jg-presets" data-presets></div>
+<div class="jg-result">
+<span class="jg-verdict" data-verdict aria-live="polite">Entre une phrase puis clique sur Vérifier.</span>
+<span class="jg-key" data-key></span>
+<span class="jg-counts" data-counts></span>
+</div>
+<small>Contrôle identique au code : minuscules, puis suppression de tout ce qui n’est ni lettre, ni chiffre, ni souligné. Les 702 clés des trois lots sont embarquées dans la page ; aucune requête réseau.</small>
+<noscript>Sans JavaScript : les 702 demandes passent le contrôle, chaque clé normalisée est unique (480 en apprentissage, 72 en validation, 150 en test).</noscript>
+<script>
+(() => {
+  const box = document.currentScript.closest('.jg-lab');
+  const DATA = {"lots": {"train": ["be8f6561", "e0a012f2", "c00c8271", "4ef92849", "b7293c68", "89385aa1", "4aaa9871", "606ae4e1", "c9fc0b2e", "e7c73885", "206f0b96", "8b79572d", "507d096f", "a54730ce", "ff5631e3", "c62ed48f", "1762cacf", "3242402a", "5e16e18c", "d962fd8d", "5184587b", "bb04349a", "dd8cfe7c", "15cb734c", "29d025e0", "8e60b613", "2523152f", "346fdaa1", "a22e890e", "0c6bf7ba", "165fde99", "f2654ceb", "69db28a8", "1ab503e1", "b5b15d16", "8ada03ee", "8fc2fe5e", "cfec204a", "35d4c41e", "c3fae7ae", "c8fa97f4", "a1b4c247", "c85b2c5d", "fe045890", "2a498a85", "6c6702c4", "c1cfb496", "efb394b2", "90c59c35", "72f4c6ba", "538c3e7d", "d48aa6f4", "002f6b28", "a9248318", "8a52c20e", "b1f943ca", "9b684f91", "b5a3fb78", "10b0bdf9", "9a3d88e4", "928ab732", "19c917ae", "1d1ea7b2", "922e80c6", "baeeb7a1", "78dda054", "e0604b9f", "e8b4d6a0", "a66ba2ec", "b311a95d", "de941fc5", "42941f4b", "d45d6e18", "f69e3381", "d3a48781", "ba35c4f0", "771d460e", "4e7477fe", "81ed39e3", "dbd0e198", "fbc905a7", "d8b1fad0", "3628fd95", "cadd6050", "bc1122b3", "dbe58a8f", "f9417fac", "4498cdcb", "fddc27cc", "87b7396a", "d995bc86", "1dad2cbe", "7a6bd563", "b7eda43d", "419f749b", "45079bc8", "a1ce0aec", "9a6a2bda", "dd929e4f", "cc9e5edc", "5ee2ba7a", "c5f3ac47", "b2e23920", "a9f99213", "4732fb7c", "53969162", "7c6adc11", "994c8eb3", "50481eb5", "f161a6d5", "4f097188", "c77eed67", "a3911ff6", "2b277308", "7620c8d8", "22885bc8", "3fef9d72", "e1b325b3", "0163a787", "c53f098a", "7a519ec5", "39c014b3", "3f462069", "ffe1b5b3", "09606173", "4ab3c57e", "95e74abc", "274999d5", "a3308373", "888e5d4f", "88266c1d", "684ef4df", "74329f76", "3f85d9ea", "f0c1a6a3", "72e04211", "f472ddbf", "d1aba210", "ab2b0521", "db10d696", "afd15f7b", "dd076fad", "3d506560", "74d650b6", "556279f9", "968e4c76", "c2353955", "1bc88497", "22653029", "71d5ebec", "dcb7be79", "9869ac16", "c7eb5a29", "54da9cbc", "153ee406", "19548161", "d489b54a", "fa2b83ab", "acca99d4", "df936c12", "017310f5", "a3c914b3", "d7bde9eb", "94f25df2", "e237eabf", "d0c8045a", "1dfb8bd9", "d54b3e5e", "f9146dc3", "eba62d44", "35ba3cb1", "af76ae0a", "a120c10a", "926cd0bf", "77e7b20c", "c3b2c636", "bfacbfb5", "addc36ee", "c3c257e3", "655bf310", "e78559bc", "f728a204", "6eac7f4f", "0a293907", "dd71d28c", "fc935a71", "50850851", "893aecdb", "7db12905", "94e4983c", "892bf8ce", "77ad9e7f", "62957285", "416f870b", "3d76101e", "9a6eead8", "3b41c913", "d2a29bb4", "fd22fa6b", "3147207f", "c6d34a0f", "fe006881", "e2dba463", "a599d4b6", "e63b38d7", "2f86c7ac", "b6b3aa5a", "e188f00a", "7f6d31d7", "82b31ea8", "76bdaa1f", "abd28c6d", "a77b1442", "1624c423", "bcc48c0b", "c402e9f3", "08b86f6e", "8a705290", "7f4071ea", "b5524399", "cdb26389", "c0bc9a4b", "9e1a476d", "8abdc9c2", "16e4615b", "21a36e5b", "54db5d96", "f625de98", "edb4696a", "799b9dfa", "1efc1732", "f32d4426", "1d2a0e8b", "5e2fc446", "ac4f403d", "cb0d080c", "080c9c94", "c13f462f", "d67b567a", "5307ca51", "1329e5df", "6d8b3e2d", "b72494d6", "2fd3a72e", "a666e3a2", "bd80930e", "0f0e70bd", "4fbb039d", "22aa1840", "e5218d37", "264f458e", "3e5b290f", "1641b375", "a716758c", "77d010a9", "7f718d20", "e149d7fe", "9104afbc", "d5144311", "78273341", "5ba1175a", "606baf22", "7c706625", "8862e178", "ff34189a", "10ba2508", "ba2b86b3", "4cd2b3c1", "adddca54", "87e47697", "4b66a56a", "80073f9a", "af3e0bbb", "a78812b7", "38d8d441", "2cac44f3", "7b3ec33d", "24cd8c23", "cdb6a350", "2e696161", "e39ef8c6", "b1b6cece", "cdf69266", "a4fc14b5", "7730a6f8", "007d9864", "a75db9d3", "08097ce8", "637bedfc", "1bee8182", "1f9b30c4", "1b8f764b", "4c455875", "a5cc366a", "eda020e7", "39313bd8", "4ae9d234", "7e59a4db", "8273a993", "ffa27d98", "acb2d896", "45e1c80a", "6b0d6b16", "a1bc8f0d", "c95e1d3d", "fbfe3e52", "4880db52", "c33ae8db", "45fa9eaa", "fe96a35e", "288acc7e", "1de42cb4", "e80b7a53", "cb361b05", "5d8e6b38", "e67ee05d", "61fff261", "11c3cd5e", "e6ed410b", "a104956c", "194d52f2", "05859fee", "d803ab1b", "e319376b", "eac1016b", "1db6fdbc", "cd50a6fb", "f9d23a29", "0bfeb45c", "cb0b286d", "d7706849", "49d42425", "66b0835a", "070f79ec", "b4554958", "713d1a76", "4f7fe9b0", "112a4a3f", "66cf897d", "dfa517a1", "bd0e5935", "099cfe97", "e598a391", "ffe1ecfc", "6742a4aa", "4ee49933", "5620a23a", "1043961f", "deaed4ad", "2e1c5a7c", "dd0f6cf3", "fc429c17", "e32c369b", "68b406b0", "773b83b4", "2f844866", "f971c683", "8e22d6cb", "f5f9a9dd", "f7d9705a", "ae4da066", "75bd1194", "c8edf69f", "029cd78d", "771ac747", "bd59b608", "6fe91f63", "1b9fe23a", "fdcaa5ca", "a80f7cb4", "e1b2bc5b", "8f3a85d4", "a2c1b606", "842a3fbb", "fa6596c8", "5bcd2fda", "eefbb836", "56c5a480", "2fa9fa96", "57fea72e", "d7d21f46", "465e2cbd", "d2490484", "42cbedab", "0b86cf0e", "4ec1257a", "68505304", "bfbbef83", "5ff39b02", "9b8fc819", "775e9e03", "493fca36", "907ed601", "942aa8d7", "665d75d0", "b9451ef5", "8824db51", "1f90f50b", "ba88eb60", "bf3fffe6", "d2638b90", "46b41eab", "b3c75ac5", "57300c2b", "5191e172", "a98185c6", "594f94a1", "4fae6958", "0e64a1fb", "d8e44d37", "cb2c0b86", "d49842df", "ec00c929", "bac201be", "50053527", "30365e52", "eb1128c2", "9e48fbe4", "4a4c603e", "49ccac76", "f7866aea", "ead611e1", "8ee44029", "5490e6d9", "81784e0a", "8b951aa8", "b91ec40c", "2e6e7c45", "81995cf2", "b900c5de", "529c7da8", "c5bfcabc", "c4540bfb", "0c8b586c", "2aac2732", "fc472a5c", "ef088bce", "ca40829b", "1b409e50", "af10704c", "d837f391", "16e53860", "da360b14", "3830bbdd", "8b17cedb", "b6384e27", "e68ac2ca", "c471bcc5", "0d81ec02", "521d52dd", "ce42d8d6", "ad553b09", "0ad4502d", "9ae4e586", "2b9f08c6", "baebd75d", "882ed9e1", "70fbb379", "e821253c", "423f50ad", "1f625a9f", "1fc74886", "e4d2318e", "a89f53f1", "5f9c0479", "f63e9b77", "f731afdf", "b3c67bab", "3e63b745", "924988a6", "80c03efd", "17f10097", "58bbcf80", "86d21902", "50ed0ea6", "3086c63f", "422b742d", "182c5b96", "a9038e7e", "35d2282f"], "dev": ["e32d3be3", "97031af3", "0a25a110", "ab9a946d", "a9dc4d7a", "3d8f31a8", "6b77abaa", "c088fb34", "ce2f31ba", "46a663c4", "69840589", "201d5009", "c87ae7de", "b16e0f2c", "4e4501b3", "e746370e", "16366476", "bf10fd9f", "e0370309", "499481c0", "d472112a", "32b99a1c", "e5e9d157", "0dfb456b", "bb8d18c8", "2feaa42f", "bd0ebc1f", "5c29beb3", "71f23e32", "4f14d110", "31cc7723", "9f67bb93", "b982c258", "126eb10a", "319eedaa", "a030d215", "51c2dbd9", "c2694093", "6561f3a7", "78e7dc3a", "8fa571d8", "f20790c2", "d1674943", "c3ca2b55", "bf285579", "5e38a166", "4c01d9db", "4c3f017b", "d5e089b3", "5330d8b7", "bf441a94", "e177f135", "cb60609c", "5de3c03b", "58cd9b28", "1ce7d968", "a127fdac", "df8dfd36", "0b5d04fd", "1bff66ed", "4d2ec47b", "72398dee", "572cdaae", "9de71cde", "656d337b", "6e72f585", "58b587f7", "ef079139", "eef6f928", "820a0f13", "8ff3def6", "f9e2cb23"], "test": ["de5ffe44", "c72998b3", "272abf4a", "fc2f2717", "2b2fc6e3", "34ce4c5e", "7515f093", "7e314396", "96e43821", "8dd7e77f", "868caf14", "9aaddb83", "52293ef5", "9f8ac073", "28282476", "5b229610", "1b46ad9f", "27844b0c", "743d090c", "1347fb0a", "c0be0f83", "4059e326", "63231cce", "e65146c9", "d285b4ff", "3bf806e1", "76eb5aba", "ee01b37e", "034cfb9c", "38ec9a55", "08307b57", "317d3bd2", "7f35eb80", "65a5bbb4", "412dc66d", "4c1707aa", "af88b047", "03d616e7", "77606d6f", "f52ca58b", "c947bffa", "1e942cc7", "84fecc3a", "2393a56a", "d77a8a1c", "7dce1ee1", "6c666fbb", "9e03a408", "6aac661f", "78f88214", "6e93b494", "8350822f", "77cd296a", "e6b57496", "9af4dfac", "074dcedb", "f0e5bf1e", "e1e00e7a", "7e8a39a3", "7665aa9d", "e9ef3154", "550cab93", "bffba365", "1fd802a2", "18c60e36", "72de672a", "3915e78d", "0da5b49d", "05095dc8", "b5f7bf03", "7942ddbe", "8f9d2b98", "a4b4695a", "761c6588", "a3da8979", "3fe0dc97", "65c8d5b6", "83a01be3", "d60da788", "257cdd6f", "ba30c4c3", "f38c067e", "7901a675", "da87898b", "806a0365", "80f269bd", "a600d4a3", "2bfa7cce", "c94b6139", "dad5704d", "3b43e25f", "7a0d51dc", "9deb4fa9", "913776b8", "c2733d1b", "06c6b491", "51df4ec0", "d5469482", "72ee51cf", "8b8c1d8d", "a0fea7f1", "ff3cdfc7", "8111d276", "180fa7e4", "94b7dd0a", "d87c45c6", "548f1099", "1e483ac6", "f023ef18", "eafb8fd4", "7cee8126", "8de498ea", "b2a8e56d", "73ff8307", "1d210dc8", "3d9de2db", "73b23809", "1f08492d", "38e46020", "221b64d8", "86ea8440", "1dd8a3db", "c758e5ce", "76d189c0", "0b13fe9d", "fa4db297", "6295e09e", "6e9df2d0", "56ebe43c", "f08a64d9", "02786ae9", "91552e6b", "c41cd876", "4a44ae1b", "50b3a6c6", "b7adf37c", "9dbfe71a", "cba5291a", "f9e8fe9a", "d2949388", "12c1491a", "a9efa1ad", "4b83ff54", "7430fbf7", "0007f3f2", "94801fd1", "8da6fbf8", "17ffe432", "28c3202a", "dcf3e459"]}, "presets": [{"label": "Lot apprentissage", "text": "Dis-moi l'heure à bordeaux ?"}, {"label": "Lot validation", "text": " !Crée une alarme appelée taxi pour ce début de soirée à cinq heures"}, {"label": "Lot test", "text": "DATE D'AUJOURD'HUI"}, {"label": "Phrase absente", "text": "Quel jour sommes-nous ?"}, {"label": "Autre absente", "text": "Allume la lumière du salon."}]};
+  const q = s => box.querySelector(s);
+  const input = q('[data-input]');
+  const norm = s => s.toLowerCase().replace(/[^\p{L}\p{N}_]/gu, '');
+  function hash(key) {
+    let h = 5381;
+    for (const ch of key) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
+    return h.toString(16).padStart(8, '0');
+  }
+  const counts = {train: DATA.lots.train.length, dev: DATA.lots.dev.length, test: DATA.lots.test.length};
+  const names = {train: 'apprentissage', dev: 'validation', test: 'test'};
+  function check() {
+    const raw = input.value.trim();
+    const key = norm(raw);
+    const v = q('[data-verdict]'), k = q('[data-key]');
+    if (!key) {
+      v.textContent = 'Écris une demande contenant au moins une lettre ou un chiffre.';
+      v.className = 'jg-verdict miss'; k.textContent = ''; return;
+    }
+    k.textContent = 'Clé normalisée : ' + key;
+    const h = hash(key);
+    const lot = ['train','dev','test'].find(l => DATA.lots[l].includes(h));
+    if (lot) {
+      v.textContent = 'Déjà vue : cette demande est dans le lot ' + names[lot] + '.';
+      v.className = 'jg-verdict hit';
+    } else {
+      v.textContent = 'Absente des 702 demandes : elle ne crée pas de doublon.';
+      v.className = 'jg-verdict miss';
+    }
+  }
+  q('[data-check]').addEventListener('click', check);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+  q('[data-presets]').innerHTML = DATA.presets.map((p, i) =>
+    '<button type="button" data-preset="' + i + '">' + p.label + '</button>').join('');
+  [...box.querySelectorAll('[data-preset]')].forEach(b => b.addEventListener('click', () => {
+    input.value = DATA.presets[Number(b.dataset.preset)].text; check();
+  }));
+  const total = counts.train + counts.dev + counts.test;
+  q('[data-counts]').textContent = counts.train + ' + ' + counts.dev + ' + ' + counts.test + ' = ' + total + ' clés uniques contrôlées.';
+})();
+</script>
+</div>

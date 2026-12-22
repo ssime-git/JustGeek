@@ -1,0 +1,99 @@
+<div class="jg-lab" data-lab="test">
+<style>
+.jg-lab{margin:1.8rem 0;padding:clamp(14px,4vw,26px);border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--ink);font-family:var(--font-sans);font-size:16px;line-height:1.5}
+.jg-lab .jg-kicker{font-family:var(--font-mono);font-size:var(--label);font-weight:500;color:var(--accent);letter-spacing:var(--track);text-transform:uppercase}
+.jg-lab h3{margin:.35em 0 .6em;font-size:1.15rem}
+.jg-lab .jg-controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 12px}
+.jg-lab button{font-family:var(--font-mono);font-size:var(--label);font-weight:500;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:var(--radius);padding:.55rem .8rem;cursor:pointer;background:transparent;color:var(--ink)}
+.jg-lab button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.jg-lab button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.jg-lab label.jg-toggle{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.jg-lab input[type=checkbox]{accent-color:var(--accent);min-height:22px}
+.jg-lab .jg-stats{font-family:var(--font-mono);font-size:14px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:0 0 12px}
+.jg-lab .jg-stats strong{color:var(--accent)}
+.jg-lab .jg-grid{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin:0 0 12px}
+.jg-lab .jg-cell{aspect-ratio:1;min-height:18px;padding:0;border:1px solid var(--line);border-radius:var(--radius);background:color-mix(in srgb,var(--success) 28%,var(--panel));cursor:pointer}
+.jg-lab .jg-cell.wrong{background:color-mix(in srgb,var(--accent) 30%,var(--panel));border-color:var(--accent)}
+.jg-lab .jg-cell[aria-current="true"]{outline:2px solid var(--ink);outline-offset:1px}
+.jg-lab .jg-cell:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+.jg-lab .jg-detail{border:1px solid var(--line);padding:10px 12px;min-height:5.4em;font-size:15px}
+.jg-lab .jg-detail b{font-family:var(--font-mono);font-size:13px}
+.jg-lab .jg-detail .no{color:var(--accent)}
+.jg-lab .jg-detail .ok{color:var(--success)}
+.jg-lab small{display:block;color:var(--soft);margin-top:10px}
+@media (max-width:560px){.jg-lab .jg-grid{grid-template-columns:repeat(10,minmax(0,1fr))}}
+</style>
+<div class="jg-kicker">06 / Les 150 exemples de test, un carré par demande</div>
+<h3>Bascule entre le modèle brut et le modèle entraîné</h3>
+<div class="jg-controls" role="group" aria-label="Modèle affiché">
+<button type="button" data-mode="base" aria-pressed="false">Base (consigne seule)</button>
+<button type="button" data-mode="lora" aria-pressed="true">LoRA entraîné</button>
+<label class="jg-toggle"><input type="checkbox" data-errors> N’afficher que les erreurs</label>
+</div>
+<div class="jg-stats" data-stats></div>
+<div class="jg-grid" data-grid role="group" aria-label="Grille des prédictions"></div>
+<div class="jg-detail" data-detail aria-live="polite">Clique sur un carré pour lire la demande et les deux prédictions.</div>
+<small>Vert : bonne réponse. Rouge : erreur (y compris une sortie invalide). Le F1 macro est recalculé dans la page à partir des 150 prédictions mesurées, avec zéro pour les classes jamais prédites.</small>
+<noscript>Sans JavaScript : sur les 150 exemples de test, la base brute obtient 60 bonnes réponses (40,0 %), 4 réponses invalides et un F1 macro de 0,397. Le LoRA obtient 136 bonnes réponses (90,7 %), aucune réponse invalide et un F1 macro de 0,908. Aucune suppression injustifiée dans les deux cas.</noscript>
+<script>
+(() => {
+  const box = document.currentScript.closest('.jg-lab');
+  const DATA = {"classes": ["alarm_set", "alarm_query", "calendar_set", "calendar_query", "calendar_remove", "datetime_query"], "true": "150414115401500000215245051303222443034005523302245111335342513301451412325530244102134435543511140304253120132300052241520435043523223254531524204141", "base": "050404002400512000105263000202002222204005510002032210023231502020620402225020203000036435542500040003223020020202020040200232033230632254210523004040", "lora": "150414115401500000215245051203022443034005503302245111325342513301451410225520244102134435543511040304253020132300052241520235043523233254520524004141", "demandes": ["toutes les alarmes actuellement répertoriées", "date d'aujourd'hui", "régler l'alarme à huit heures du matin", "retirer mon rendez-vous avec mon médecin le samedi s'il vous plaît", "revoir toutes les alarmes", "me débarrasser des événements du dix-neuvième de mon calendrier", "montre moi mes alarmes que j'ai réglées", "dis moi pour mes alarmes", "quel jour de la semaine est le premier avril", "annuler une réunion d'affaires le mercredi", "olly a mis l'alarme pour le rappel", "quelles alarmes ai-je définies", "quelle heure est-il dans une ville", "réveille moi dans trente minutes", "réveille-moi à cinq heures du matin cette semaine", "réveillez-moi", "faire une alarme pour la réunion avec bob à sept heures aujourd'hui", "etablit l'alarme à six heures du matin", "rendez-vous avec joe demain à trois heures", "je veux voir toutes les alarmes réglées", "quelle est l'heure actuelle", "ajouter un rappel à mon calendrier chaque année à cette date", "effacer tous les événements de mon calendrier", "deux heures moins le quart", "je veux régler une alarme quand je rentre chez moi demain pour ne pas oublier de m'arrêter au magasin et d'acheter de la nourriture", "est-ce le vingt mars aujourd'hui", "quelles alarmes j'ai réglées", "ma planification de fête", "régler une nouvelle alarme pour cette heure", "montre moi mon calendrier d'évènements pour ce vendredi après midi", "m'alerter au moment de l'événement", "l'événement comprendra walter et gemma", "faire un rappel répétitif pour cet événement du calendrier", "annuler le petit déjeuner à la maison de tiffanie", "ok google supprimer anniversaire d'eric jour du calendrier", "où est mon rendez-vous à neuf heures du matin", "j'ai besoin que tu me lèves à six heures du matin", "pouvez-vous vérifier les faits sur ce problème", "effacer mon calendrier tous les événements", "lève-moi à huit heures du matin", "régler une alarme à six heures du matin", "heure actuelle au japon", "quelle est la date", "je veux que tu crées une alerte dans la soirée pour la réunion à venir", "je veux en savoir plus sur cet événement", "est-ce que j'ai quelque chose en mouvement", "créer une alarme pour aujourd'hui à dix heures du matin", "mettre cet événement dans un schéma répétitif sur mon calendrier", "rappelez-moi de contacter de vieux amis avec qui je n'ai pas parlé depuis six mois avant leur décès", "assure-toi qu'il n'y a aucun évènement sur mon calendrier", "quel jour est le cinq", "vérifier si l'alarme est réglée pour six heures du matin", "est-ce que mon alarme de rappel est réglée pour le cours de danse", "vérifier si l’alarme par défaut est défini", "quel était l'événement à venir", "est-ce l'anniversaire de quelqu'un", "olly quelle heure est-il dans cette ville", "est-ce que mon emploi du temps pour le dix sept juillet est complètement ouvert", "ouvrir les tâches supprimer les événements futurs", "rappel de trente minutes sur rendez-vous pour mardi", "salut quelle heure est-il à londres maintenant", "parle moi des alarmes", "où est le concert du baiser", "quand est mon brunch avec jennifer", "m'assurer que je dois me lever à six heures du matin", "à quelle heure mes alarmes sont elles réglées", "me débarrasser de tous mes événements programmés", "quelle est la date du solstice d'hiver dans deux années", "à quelle heure mes alarmes se déclenchent-elles", "peux-tu supprimer la coupe de cheveux que j'ai programmé pour vendredi", "quelles alarmes sont réglées", "réveille-moi à six heures du matin jeudi pour que j'aie le temps pour la réunion", "je dois confirmer toutes les réunions de aujourd'hui la personne invitée peut-elle être invitée", "rappelez-moi le cinquième mars de chaque année pour organiser des cadeaux d'anniversaire de mariage", "quelle heure est-il actuellement à nice", "est-il dix", "combien mehta disposé à investir dans mon entreprise en réunion qui s est tenue aujourd'hui à dix sept heures et vingt minutes du soir", "régler mon réveil à sept heures du matin", "rappelle-moi mon emploi du temps pour l'après-midi", "se débarrasser de tous les événements avec jeff", "supprimer l'évènement mon diner de lundi", "à quelle heure as-tu réglé l'alarme", "allumer mon réveil matin", "rappelle moi la rencontre avec allen le quinze mars", "quelles alarmes ai-je définies aujourd'hui", "à quelle heure est mon prochain rendez-vous", "annule tous mes rendez-vous", "supprime tous les événements de mon agenda", "quelles informations dois-je savoir pour mes réunions d'aujourd'hui", "quelle date somme-nous aujourd'hui", "quelle heure est-il maintenant à paris", "effacer le", "quel est l'agenda de le événement", "quelle est la date d' aujourd'hui", "y a-t-il une alarme pour dix heures du matin", "s’il te plaît dis moi si les alarmes son activées", "confirme la programmation de mon alarme", "retirer du calendrier mon rendez-vous médical d' aujourd'hui", "réveil dix heures du matin", "est-ce que je me suis laissé des rappels", "régler le réveil jeudi à sept heures du matin", "supprimer l' événement à venir", "définir un rappel de la réunion de demain à neuf heures du matin", "quel jour de la semaine est le quinze mars", "pouvez-vous lister mes réunions aujourd'hui", "quelle est l'heure de réveil de mon réveil que j'ai réglé pour le vol de ce week-end", "rappelle-moi de commencer à souper cet après-midi à dix-sept heures", "s'il vous plaît régler mon alarme pour cinq p. m.", "ai-je des alarmes réglées pour six heures du matin demain", "dire mes rendez-vous pour demain matin", "rappelle moi j'emmène maman chez le coiffeur jeudi à dix heure du matin", "ai-je quelque chose de prévu pour le quatre juillet de cette année", "réveille-moi à cinq heures du matin", "définir une alarme de rappel répétitive pour l'événement facebook auquel je dois assister le sept avril", "régler une alarme pour demain à six heures du matin", "quel jour de la semaine est le vingt-trois de ce mois", "définir un rappel pour me prévenir une heure avant la réunion du déjeuner", "ajouter une réunion au bureau avec brian pour quinze heures mardi", "alexa supprime le dîner avec mike de mon calendrier", "olly dis moi mes alarmes", "quelle heure est-il dans le fuseau horaire central", "rappelle -moi ça", "définir une alerte pour deux p. m.", "s'il vous plaît nettoyer mon calendrier", "qu'est-ce que j'ai prévu pour le dix-neuf à quatorze heures", "s'il vous plaît dites-moi quelle heure est-il à lyon", "régler une alarme pour six heures trente du matin", "supprime le prochain événement aujourd'hui", "quels sont les prochains concerts à paris", "quel jour est halloween cette année", "dis-moi dans deux heures que je dois partir pour mon cours de violon qui est à quatre heures p. m. à musicworkz", "que se passe-t-il le quatre décembre", "la fête de naissance du fille de hayathis", "préviens-moi quand les inscriptions sont ouvertes", "où dans d.c. est cette réunion à treize heures le vendredi", "crée un événement de réunion dans mon calendrier", "quelle heure est-il au canada maintenant", "s'il vous plaît effacer mon calendrier", "quel jour est le réveillon du nouvel an cette année", "rappel de mariage rahul", "mon réveil est-il réglé", "dis-moi quelle est la date d' aujourd'hui", "fixez-moi une réunion mardi prochain à onze heures du matin avec jesse", "supprimer mon dîner demain", "merci de me le rappeler demain", "programme une alarme", "pouvez-vous supprimer le prochain événement", "olly est-ce que j'ai une alarme réglée pour demain", "supprimer un événement du calendrier", "y a-t-il des alarmes actuellement définies"]};
+  const q = s => box.querySelector(s);
+  const buttons = [...box.querySelectorAll('[data-mode]')];
+  const errorsOnly = q('[data-errors]');
+  let mode = 'lora', current = null;
+  const fmt = (n, d=1) => n.toLocaleString('fr-FR', {minimumFractionDigits:d, maximumFractionDigits:d});
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const name = d => d === '6' ? 'INVALIDE' : DATA.classes[Number(d)];
+  function metrics(which) {
+    const pred = DATA[which], truth = DATA.true, n = truth.length, K = DATA.classes.length;
+    let ok = 0, invalid = 0, unjust = 0;
+    const f1s = [];
+    for (let c = 0; c < K; c++) {
+      let tp = 0, fp = 0, fn = 0;
+      for (let i = 0; i < n; i++) {
+        const p = pred[i] === String(c), t = truth[i] === String(c);
+        if (p && t) tp++; else if (p) fp++; else if (t) fn++;
+      }
+      const prec = tp + fp ? tp / (tp + fp) : 0, rec = tp + fn ? tp / (tp + fn) : 0;
+      f1s.push(prec + rec ? 2 * prec * rec / (prec + rec) : 0);
+    }
+    for (let i = 0; i < n; i++) {
+      if (pred[i] === truth[i]) ok++;
+      if (pred[i] === '6') invalid++;
+      if (pred[i] === String(DATA.classes.indexOf('calendar_remove')) && truth[i] !== String(DATA.classes.indexOf('calendar_remove'))) unjust++;
+    }
+    return {ok, n, invalid, unjust, f1: f1s.reduce((a,b) => a+b, 0) / K};
+  }
+  function render() {
+    const m = metrics(mode);
+    q('[data-stats]').innerHTML = (mode === 'base' ? 'Base brute' : 'LoRA entraîné') + ' · <strong>' + m.ok + ' / ' + m.n + '</strong> (' + fmt(100*m.ok/m.n) + ' %) · F1 macro ' + fmt(m.f1, 3) + ' · ' + m.invalid + ' invalide' + (m.invalid > 1 ? 's' : '') + ' · ' + m.unjust + ' suppression' + (m.unjust > 1 ? 's' : '') + ' injustifiée' + (m.unjust > 1 ? 's' : '');
+    let cells = '';
+    for (let i = 0; i < DATA.true.length; i++) {
+      if (errorsOnly.checked && DATA[mode][i] === DATA.true[i]) continue;
+      const wrong = DATA[mode][i] !== DATA.true[i];
+      cells += '<button type="button" class="jg-cell' + (wrong ? ' wrong' : '') + '" data-i="' + i + '" aria-label="Exemple ' + (i+1) + (wrong ? ' erroné' : ' correct') + '"' + (current === i ? ' aria-current="true"' : '') + '></button>';
+    }
+    q('[data-grid]').innerHTML = cells;
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    if (current !== null) showDetail(current);
+  }
+  function showDetail(i) {
+    current = i;
+    const t = name(DATA.true[i]), b = name(DATA.base[i]), l = name(DATA.lora[i]);
+    const mark = (pred) => pred === DATA.true[i] ? 'ok' : 'no';
+    q('[data-detail]').innerHTML = '<div><b>Demande :</b> ' + esc(DATA.demandes[i]) + '</div>' +
+      '<div><b>Attendu :</b> ' + t + ' · <b>Base :</b> <span class="' + mark(DATA.base[i]) + '">' + b + '</span> · <b>LoRA :</b> <span class="' + mark(DATA.lora[i]) + '">' + l + '</span></div>';
+    [...box.querySelectorAll('[data-i]')].forEach(el => el.setAttribute('aria-current', String(el.dataset.i === String(i))));
+  }
+  buttons.forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; render(); }));
+  errorsOnly.addEventListener('change', render);
+  q('[data-grid]').addEventListener('click', e => {
+    const cell = e.target.closest('[data-i]');
+    if (cell) showDetail(Number(cell.dataset.i));
+  });
+  render();
+})();
+</script>
+</div>
