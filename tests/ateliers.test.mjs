@@ -182,11 +182,20 @@ test('Atelier 5 : entraînement réel dans la page, scores mesurés sur les 72 p
   assert.match(elements['[data-note]'].textContent, /apprendre les phrases par cœur/);
   assert.match(elements['[data-curve]'].innerHTML, /class="jg-loss" points="[^"]+"/);
   assert.match(elements['[data-curve]'].innerHTML, /data-acc-end="56"/);
+  // Les coordonnées SVG gardent un point décimal : une virgule casse la courbe.
+  const svg = elements['[data-curve]'].innerHTML;
+  for (const [, pts] of svg.matchAll(/ points="([^"]+)"/g)) {
+    assert.equal(pts.split(' ').length, 20);
+    for (const pt of pts.split(' ')) assert.match(pt, /^\d+\.\d,\d+\.\d$/);
+  }
+  for (const [, v] of svg.matchAll(/ (?:x|y|x1|x2|y1|y2|cx|cy)="([^"]+)"/g)) assert.match(v, /^\d+(\.\d+)?$/);
 
   // Une seule passe : déjà 56 / 72.
   segs.epochs.choose(1);
   train.fn();
   assert.match(elements['[data-score]'].innerHTML, /<strong>56 \/ 72<\/strong> \(77,8 %\)/);
+
+  assert.match(elements['[data-note]'].textContent, /Une seule passe/);
 
   // 30 phrases, 1 passe : la donnée manque.
   segs.n.choose(30);
