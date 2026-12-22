@@ -329,12 +329,12 @@
     const maj = () => {
       const libre = +input.value, ok = pic => libre >= pic;
       s.querySelector('output').textContent = nb(libre, 2) + ' Gio';
-      [[lora, 3.75, '91,7'], [qlora, 2.77, '88,9']].forEach(([b, pic, score]) => {
+      [[lora, 3.48, '91,7'], [qlora, 2.27, '90,3']].forEach(([b, pic, score]) => {
         b.pleine(pic / MAX * 100, ok(pic) ? '✓ ça passe' : '✕ ça déborde', 'pic ' + nb(pic, 2) + ' Gio · ' + score + ' % sur la validation', ok(pic) ? 'ma-vert' : '');
         b.repere(libre / MAX * 100);
       });
-      verdict(s, ok(3.75) ? 'Les deux passent. Autant garder LoRA : il gagne trois points sur la validation.'
-        : ok(2.77) ? 'Seul QLoRA passe. Tu paies cette place de trois points sur la validation.'
+      verdict(s, ok(3.48) ? 'Les deux passent. Autant garder LoRA : il s’entraîne deux fois plus vite, pour un score équivalent.'
+        : ok(2.27) ? 'Seul QLoRA passe. Tu paies cette place en temps : l’entraînement dure deux fois plus longtemps.'
         : 'Aucun des deux ne passe. Il faut réduire les lots ou changer de carte.');
     };
     input.oninput = maj;
@@ -448,7 +448,7 @@
       e.currentTarget.remove();
       input.disabled = true;
       barres.hidden = false;
-      [['Base, consigne seule', 40, 'ma-neutre'], ['LoRA', 90.7, ''], ['QLoRA 4 bits', 88.7, '']].forEach(([nom, v, cls]) => {
+      [['Base, consigne seule', 40, 'ma-neutre'], ['Base, 6 exemples', 58, 'ma-neutre'], ['LoRA', 90.7, ''], ['QLoRA 4 bits', 88.7, '']].forEach(([nom, v, cls]) => {
         const b = barre(nom);
         barres.append(b);
         b.pleine(0, '', '', cls);
