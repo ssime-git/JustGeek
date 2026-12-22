@@ -1,5 +1,5 @@
-<section class="ma-scene af" data-affinage="{{ '/assets/finetune/travailleur.js' | relative_url }}" aria-labelledby="af-titre">
-<p class="ma-titre" id="af-titre">Entraîne un vrai modèle, ici</p>
+<section class="ma-scene af" data-affinage="entrainer" data-calcul="{{ '/assets/finetune/travailleur.js' | relative_url }}" aria-labelledby="af-titre">
+<p class="ma-titre" id="af-titre">Entraîne un modèle, ici</p>
 <p class="ma-aide">Tout se passe sur ton appareil. Tes phrases ne sont envoyées nulle part.</p>
 <div class="ma-corps">
 <div data-accueil>
@@ -32,19 +32,11 @@
 <button type="button" class="ma-fort" data-entrainer>Entraîner</button>
 </div>
 <p class="af-bilan" data-bilan aria-live="polite"></p>
-<details data-details hidden><summary>Voir ses progrès, lecture après lecture</summary><ol data-passes></ol></details>
-</div>
-<div class="af-etape">
-<h3>3. Fais-lui passer l’examen</h3>
-<p>Voici 150 phrases qu’il n’a jamais vues. Choisis tes réglages avant d’ouvrir l’examen.</p>
-<button type="button" data-test disabled>Ouvrir l’examen</button>
-<div data-resultat hidden>
-<p class="af-bilan" data-note></p>
-<details><summary data-nb-erreurs>Voir ses erreurs</summary><ul data-erreurs></ul></details>
+<p data-garde></p>
+<details data-details hidden><summary>Voir ses progrès, passe après passe</summary><ol data-passes></ol></details>
 </div>
 </div>
 </div>
-</div>
-<noscript><p>Cet atelier a besoin de JavaScript. Les résultats sont dans le tableau plus bas.</p></noscript>
+<noscript><p>Cet atelier a besoin de JavaScript. Sans lui, tu peux entraîner Qwen avec le notebook.</p></noscript>
 </section>
 <script src="{{ '/assets/js/affinage.js' | relative_url }}" defer></script>

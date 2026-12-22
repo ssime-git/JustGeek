@@ -4,6 +4,15 @@ const D = 384, R = 8, NMAX = 64, FORCE = 15, LOT = 16;
 export const REGLAGES = { 30: 15, 120: 10, 480: 5 }; // nombre d'exemples -> nombre de passes
 const PAS = 2e-3, LIBRES = 2; // seules les deux dernières couches reçoivent une correction
 
+const SCEAU = 0x314c474a; // « JGL1 »
+export function entete(r) {
+  try {
+    const [sceau, n] = new Uint32Array(r, 0, 2);
+    if (sceau !== SCEAU) throw 0;
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(r, 8, n)));
+  } catch { throw new Error('Ce fichier n’est pas une sauvegarde de l’atelier.'); }
+}
+
 function hasard(graine) {
   let a = graine >>> 0;
   return () => {
@@ -177,5 +186,31 @@ export async function creer(octets, meta, wasm) {
       yield { passe, passes, avancement: k / total, perte: somme / exemples.length, fin: true };
     }
   }
-  return { decouper, debut, resume, preparer, predire, noter, entrainer, lecon, interne: { corr, pentes, nCorr, f32, etat: () => etat } };
+  // La sauvegarde ne contient que la correction : un en-tête JSON, puis environ 30 000 nombres.
+  const champs = () => [...corr.map((p) => f32(p, nCorr)), etat.w, etat.b, etat.centre, etat.initial.w, etat.initial.b];
+  function sauver(infos) {
+    let tete = new TextEncoder().encode(JSON.stringify({ ...infos, format: 1, base: meta.source, revision: meta.revision }));
+    const bourre = new Uint8Array(tete.length + (-tete.length & 3)).fill(32); bourre.set(tete); tete = bourre;
+    const v = champs(), total = v.reduce((n, x) => n + x.length, 0);
+    const r = new ArrayBuffer(8 + tete.length + 4 * total), vue = new Uint32Array(r, 0, 2);
+    vue[0] = SCEAU; vue[1] = tete.length;
+    new Uint8Array(r, 8, tete.length).set(tete);
+    let p = 8 + tete.length;
+    for (const x of v) { new Float32Array(r, p, x.length).set(x); p += 4 * x.length; }
+    return r;
+  }
+  function reprendre(r, C) {
+    const infos = entete(r);
+    if (infos.base !== meta.source || infos.revision !== meta.revision) throw new Error('Cette sauvegarde a été faite avec un autre modèle de départ.');
+    let p = 8 + new Uint32Array(r, 4, 1)[0];
+    const tailles = [...corr.map(() => nCorr), C * D, C, D, C * D, C];
+    if (r.byteLength !== p + 4 * tailles.reduce((a, b) => a + b)) throw new Error('Cette sauvegarde est incomplète.');
+    const v = tailles.map((n) => { const x = new Float32Array(r.slice(p, p + 4 * n)); p += 4 * n; return x; });
+    if (v.some((x) => x.some((y) => !Number.isFinite(y)))) throw new Error('Cette sauvegarde est abîmée.');
+    corr.forEach((q, i) => f32(q, nCorr).set(v[i]));
+    const [w, b, centre, wi, bi] = v.slice(corr.length);
+    etat = { centre, w, b, tirage: hasard(1), initial: { centre, w: wi, b: bi } };
+    return infos;
+  }
+  return { sauver, reprendre, decouper, debut, resume, preparer, predire, noter, entrainer, lecon, interne: { corr, pentes, nCorr, f32, etat: () => etat } };
 }

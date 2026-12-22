@@ -1,6 +1,12 @@
 # Atelier d’entraînement dans le navigateur
 
-Utilisé par `_includes/atelier-affinage.html` sur `/fine-tuning/`. Aucun service externe.
+Utilisé par trois ateliers de la série, via `assets/js/affinage.js`. Aucun service externe.
+
+- Chapitre 5, `_includes/atelier-affinage.html` : entraîner, puis garder la correction dans `localStorage` (clé `jg-correction`).
+- Chapitre 6, `_includes/atelier-examen.html` : passer le test avec cette correction.
+- Chapitre 7, `_includes/atelier-reprise.html` : télécharger, effacer, recharger et vérifier la correction.
+
+`src/classifieur-simple.mjs` calcule les scores du programme qui part de zéro, cité au chapitre 6.
 
 | Fichier | Rôle |
 |---|---|

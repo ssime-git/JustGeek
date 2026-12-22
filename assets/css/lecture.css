@@ -219,3 +219,8 @@ article.blog-post .post-content>p.ft-ouverture::first-letter{float:left;font-fam
 .af summary{cursor:pointer}
 .post-content .af details li{padding:.35rem 0;color:var(--soft);font-size:15px}
 @container (min-width:640px){.af-question{grid-template-columns:1fr auto}.af-question label{grid-column:1/-1}.af-reponses{grid-template-columns:1fr 1fr;gap:2.4rem}}
+.af-sauver{margin-top:1rem}
+.af-fichier{display:inline-flex;align-items:center;min-height:48px;padding:.6rem 1.2rem;border:1px solid var(--ink);background:var(--paper);font-weight:500;cursor:pointer}
+.af-fichier:hover{background:var(--ink);color:var(--paper)}
+.af-fichier:focus-within{outline:1px solid var(--accent);outline-offset:4px}
+.af-fichier input{position:absolute;width:1px;height:1px;opacity:0}

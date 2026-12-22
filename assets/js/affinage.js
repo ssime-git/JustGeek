@@ -1,95 +1,158 @@
-// Atelier « Entraîne un vrai modèle » (_includes/atelier-affinage.html). Le calcul se fait dans assets/finetune/travailleur.js.
+// Ateliers des chapitres 5 (entraîner), 6 (examiner) et 7 (retrouver). Le calcul se fait dans assets/finetune/travailleur.js.
+// La correction apprise au chapitre 5 est gardée dans ce navigateur, pour les deux chapitres suivants.
 (() => {
+  const CLE = 'jg-correction';
   const nombre = (x, n = 0) => x.toLocaleString('fr-FR', { minimumFractionDigits: n, maximumFractionDigits: n });
   const ETAPES = {
     telechargement: 'Téléchargement du modèle', lecture: 'Le modèle lit les phrases', entrainement: 'Entraînement',
   };
+  const memoire = {
+    lire() {
+      try { const t = localStorage.getItem(CLE); return t ? Uint8Array.from(atob(t), (c) => c.charCodeAt(0)).buffer : null; } catch { return null; }
+    },
+    ecrire(tampon) {
+      try {
+        let t = ''; for (const o of new Uint8Array(tampon)) t += String.fromCharCode(o);
+        localStorage.setItem(CLE, btoa(t)); return true;
+      } catch { return false; }
+    },
+    effacer() { try { localStorage.removeItem(CLE); } catch { /* rien à effacer */ } },
+  };
+  const element = (nom, texte, classe) => {
+    const e = document.createElement(nom); if (texte) e.textContent = texte; if (classe) e.className = classe; return e;
+  };
 
-  document.querySelectorAll('[data-affinage]').forEach((box) => {
+  // Commun aux trois ateliers : lancer le calcul, afficher l'avancement et les erreurs.
+  function socle(box, recevoir) {
     const $ = (s) => box.querySelector(`[data-${s}]`);
-    const travail = { ouvrier: null, titres: [], n: 480, entraine: false, demande: '', depart: 0 };
-    const boutons = [...box.querySelectorAll('button')];
-    const occuper = (oui) => { boutons.forEach((b) => { b.disabled = oui; }); box.setAttribute('aria-busy', String(oui)); if (!oui) $('avancement').hidden = true; };
+    let ouvrier = null, apres = () => {};
     const dire = (t) => { $('etat').textContent = t; };
-    const envoyer = (action, x = {}) => { occuper(true); travail.ouvrier.postMessage({ action, ...x }); };
-    const demander = (texte) => {
-      const t = texte.trim().slice(0, 200);
-      if (!t) { dire('Écris d’abord une phrase.'); return; }
-      $('phrase').value = t; travail.demande = t; envoyer('repondre', { texte: t });
+    const occuper = (oui) => {
+      box.querySelectorAll('button,input').forEach((b) => { b.disabled = oui; });
+      box.setAttribute('aria-busy', String(oui));
+      if (!oui) { $('avancement').hidden = true; apres(); }
     };
-
-    function colonne(titre, p) {
-      const bloc = document.createElement('div');
-      const h = document.createElement('h4'); h.textContent = titre; bloc.append(h);
-      if (!p) { const x = document.createElement('p'); x.className = 'af-vide'; x.textContent = 'Entraîne le modèle pour voir sa nouvelle réponse.'; bloc.append(x); return bloc; }
-      const max = Math.max(...p), liste = document.createElement('ul');
-      p.forEach((v, i) => {
-        const li = document.createElement('li'); if (v === max) li.className = 'af-choix';
-        const nom = document.createElement('span'), part = document.createElement('span'), barre = document.createElement('i');
-        nom.textContent = travail.titres[i]; part.textContent = `${nombre(100 * v)} %`; barre.style.width = `${(100 * v).toFixed(1)}%`;
-        li.append(nom, part, barre); liste.append(li);
-      });
-      bloc.append(liste); return bloc;
-    }
-    const recevoir = {
-      avancement({ etape, part }) {
-        const b = $('avancement'); b.hidden = false; b.value = part;
-        dire(`${ETAPES[etape]} : ${nombre(100 * part)} %`);
-      },
-      pret({ titres, avant, total }) {
-        travail.titres = titres;
-        $('accueil').hidden = true; $('banc').hidden = false;
-        occuper(false); $('test').disabled = true;
-        dire(`Le modèle est prêt. Avant l’entraînement, il réussit ${avant} phrases d’essai sur ${total}.`);
-        demander($('phrase').value);
-      },
-      passe({ passe, passes, juste, total }) {
-        if (passe === 1) $('passes').replaceChildren();
-        const li = document.createElement('li'); li.textContent = `Lecture ${passe} sur ${passes} : ${juste} / ${total}`; $('passes').append(li);
-        travail.juste = juste; travail.total = total;
-      },
-      entraine({ n, avant, secondes }) {
-        travail.entraine = true; occuper(false); $('resultat').hidden = true;
-        $('bilan').textContent = `Avec ${n} exemples, le modèle réussit maintenant ${travail.juste} phrases d’essai sur ${travail.total}, contre ${avant} au départ. Durée : ${nombre(secondes)} s.`;
-        dire('Entraînement terminé. Compare les deux réponses.');
-        $('details').hidden = false;
-        if (travail.demande) demander(travail.demande);
-      },
-      reponse({ avant, apres, texte }) {
-        occuper(false); $('test').disabled = !travail.entraine;
-        $('reponses').replaceChildren(colonne('Avant l’entraînement', avant), colonne('Après l’entraînement', apres));
-        $('reponses').setAttribute('aria-label', `Réponses à : ${texte}`);
-      },
-      test({ n, total, avant, apres, erreurs }) {
-        occuper(false); $('resultat').hidden = false;
-        dire('Examen terminé.');
-        $('note').textContent = `${apres} bonnes réponses sur ${total} après l’entraînement (${n} exemples), contre ${avant} avant.`;
-        $('erreurs').replaceChildren(...erreurs.map((e) => {
-          const li = document.createElement('li'); li.textContent = `« ${e.texte} » : il répond « ${e.choisi} », il fallait « ${e.attendu} ».`; return li;
-        }));
-        $('nb-erreurs').textContent = `Voir ses ${erreurs.length} erreurs`;
-      },
-      erreur({ action, message }) {
-        occuper(false); $('test').disabled = !travail.entraine;
-        if (action === 'charger' || action === 'moteur') { travail.ouvrier.terminate(); travail.ouvrier = null; }
-        dire(action === 'moteur' ? 'Ton navigateur ne sait pas faire ce calcul. Essaie avec une version récente.' : `Ça n’a pas marché. ${message} Tu peux réessayer.`);
-      },
+    const arreter = () => { if (ouvrier) ouvrier.terminate(); ouvrier = null; };
+    const erreur = ({ action, message }) => {
+      if (action === 'moteur' || action === 'charger') arreter();
+      occuper(false);
+      dire(action === 'moteur' ? 'Ton navigateur ne sait pas faire ce calcul. Essaie avec une version récente.' : `Ça n’a pas marché. ${message}`);
     };
-
-    $('charger').addEventListener('click', () => {
+    const envoyer = (action, x = {}) => {
       if (typeof Worker !== 'function' || typeof WebAssembly !== 'object') { dire('Ton navigateur est trop ancien pour cet atelier.'); return; }
-      travail.ouvrier = new Worker(box.dataset.affinage, { type: 'module' });
-      travail.ouvrier.onmessage = ({ data }) => recevoir[data.type](data);
-      travail.ouvrier.onerror = () => recevoir.erreur({ action: 'charger', message: 'Le module de calcul ne démarre pas.' });
-      dire('Téléchargement du modèle…'); envoyer('charger');
-    });
-    box.querySelectorAll('[data-n]').forEach((b) => b.addEventListener('click', () => {
-      travail.n = Number(b.dataset.n);
-      box.querySelectorAll('[data-n]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    }));
-    $('entrainer').addEventListener('click', () => envoyer('entrainer', { n: travail.n }));
-    $('test').addEventListener('click', () => envoyer('test'));
-    $('question').addEventListener('submit', (e) => { e.preventDefault(); demander($('phrase').value); });
-    box.querySelectorAll('[data-exemple]').forEach((b) => b.addEventListener('click', () => demander(b.textContent)));
-  });
+      if (!ouvrier) {
+        ouvrier = new Worker(box.dataset.calcul, { type: 'module' });
+        ouvrier.onmessage = ({ data }) => {
+          if (data.type === 'avancement') {
+            const b = $('avancement'); b.hidden = false; b.value = data.part;
+            dire(`${ETAPES[data.etape]} : ${nombre(100 * data.part)} %`);
+          } else if (data.type === 'erreur') erreur(data);
+          else { if (data.type !== 'passe') occuper(false); recevoir[data.type](data); }
+        };
+        ouvrier.onerror = () => { arreter(); erreur({ message: 'Le module de calcul ne démarre pas.' }); };
+      }
+      occuper(true); ouvrier.postMessage({ action, ...x });
+    };
+    return { $, dire, envoyer, apresCalcul: (f) => { apres = f; } };
+  }
+
+  const ateliers = {
+    entrainer(box) {
+      let titres = [], n = 480, demande = '';
+      function colonne(titre, p) {
+        const bloc = element('div'); bloc.append(element('h4', titre));
+        if (!p) { bloc.append(element('p', 'Entraîne le modèle pour voir sa nouvelle réponse.', 'af-vide')); return bloc; }
+        const max = Math.max(...p), liste = element('ul');
+        p.forEach((v, i) => {
+          const li = element('li', '', v === max ? 'af-choix' : ''), barre = element('i'); barre.style.width = `${(100 * v).toFixed(1)}%`;
+          li.append(element('span', titres[i]), element('span', `${nombre(100 * v)} %`), barre); liste.append(li);
+        });
+        bloc.append(liste); return bloc;
+      }
+      const { $, dire, envoyer } = socle(box, {
+        pret(r) {
+          titres = r.titres; $('accueil').hidden = true; $('banc').hidden = false;
+          dire(`Le modèle est prêt. Avant l’entraînement, il réussit ${r.avant} phrases de validation sur ${r.total}.`);
+          demander($('phrase').value);
+        },
+        passe({ passe, passes, juste, total }) {
+          if (passe === 1) $('passes').replaceChildren();
+          $('passes').append(element('li', `Passe ${passe} sur ${passes} : ${juste} / ${total}`));
+        },
+        entraine({ n: vus, avant, apres, total, secondes, sauvegarde }) {
+          $('bilan').textContent = `Avec ${vus} exemples, le modèle réussit maintenant ${apres} phrases de validation sur ${total}, contre ${avant} au départ. Durée : ${nombre(secondes)} s.`;
+          $('garde').textContent = memoire.ecrire(sauvegarde)
+            ? 'Sa correction est gardée dans ce navigateur. Tu lui feras passer l’examen au chapitre 6.'
+            : 'Ton navigateur refuse de garder la correction. Tu ne pourras pas la retrouver au chapitre 6.';
+          $('details').hidden = false; dire('Entraînement terminé. Compare les deux réponses.');
+          if (demande) demander(demande);
+        },
+        reponse({ avant, apres, texte }) {
+          $('reponses').replaceChildren(colonne('Avant l’entraînement', avant), colonne('Après l’entraînement', apres));
+          $('reponses').setAttribute('aria-label', `Réponses à : ${texte}`);
+        },
+      });
+      function demander(texte) {
+        const t = texte.trim().slice(0, 200);
+        if (!t) { dire('Écris d’abord une phrase.'); return; }
+        $('phrase').value = t; demande = t; envoyer('repondre', { texte: t });
+      }
+      $('charger').addEventListener('click', () => envoyer('charger'));
+      const choix = [...box.querySelectorAll('[data-n]')];
+      choix.forEach((b) => b.addEventListener('click', () => { n = Number(b.dataset.n); choix.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
+      $('entrainer').addEventListener('click', () => envoyer('entrainer', { n }));
+      $('question').addEventListener('submit', (e) => { e.preventDefault(); demander($('phrase').value); });
+      box.querySelectorAll('[data-exemple]').forEach((b) => b.addEventListener('click', () => demander(b.textContent)));
+    },
+
+    examiner(box) {
+      const { $, dire, envoyer } = socle(box, {
+        examen({ n, total, avant, apres, suppressions, erreurs }) {
+          dire('Examen terminé.'); $('resultat').hidden = false;
+          $('note').textContent = `${apres} bonnes réponses sur ${total} après l’entraînement (${n} exemples), contre ${avant} avant.`;
+          $('suppressions').textContent = `Suppressions injustifiées : ${suppressions}.`;
+          $('erreurs').replaceChildren(...erreurs.map((e) => element('li', `« ${e.texte} » : il répond « ${e.choisi} », il fallait « ${e.attendu} ».`)));
+          $('nb-erreurs').textContent = `Lire ses ${erreurs.length} erreurs`;
+        },
+      });
+      const present = Boolean(memoire.lire());
+      $('absent').hidden = present; $('pret').hidden = !present;
+      $('examiner').addEventListener('click', () => {
+        const sauvegarde = memoire.lire();
+        if (sauvegarde) envoyer('examiner', { sauvegarde }); else dire('La correction n’est plus dans ce navigateur. Refais l’entraînement au chapitre 5.');
+      });
+    },
+
+    retrouver(box) {
+      const { $, dire, envoyer, apresCalcul } = socle(box, {
+        verifie({ n, total, pareilles }) {
+          dire(pareilles === total
+            ? `Modèle retrouvé. Entraîné avec ${n} exemples, il donne les mêmes réponses qu’au chapitre 5 sur les ${total} phrases de contrôle.`
+            : `Attention, seulement ${pareilles} réponses sur ${total} sont identiques à celles du chapitre 5.`);
+        },
+      });
+      const peindre = () => {
+        const s = memoire.lire();
+        $('present').textContent = s ? `Ta correction est dans ce navigateur. Elle pèse ${nombre(s.byteLength / 1000)} Ko.` : 'Aucune correction dans ce navigateur. Recharge ton fichier, ou refais l’entraînement au chapitre 5.';
+        for (const b of ['telecharger', 'effacer', 'verifier']) $(b).disabled = !s;
+      };
+      apresCalcul(peindre); peindre();
+      $('telecharger').addEventListener('click', () => {
+        const url = URL.createObjectURL(new Blob([memoire.lire()])), a = element('a');
+        a.href = url; a.download = 'ma-correction.jgl'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+        dire('Fichier téléchargé.');
+      });
+      $('effacer').addEventListener('click', () => { memoire.effacer(); peindre(); dire('Correction effacée de ce navigateur. Recharge ton fichier pour la retrouver.'); });
+      $('verifier').addEventListener('click', () => envoyer('verifier', { sauvegarde: memoire.lire() }));
+      $('fichier').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; e.target.value = '';
+        if (!f) return;
+        const t = f.size < 1e6 ? await f.arrayBuffer() : new ArrayBuffer(0);
+        if (t.byteLength < 8 || new Uint32Array(t.slice(0, 4))[0] !== 0x314c474a) { dire('Ce fichier n’est pas une correction de l’atelier.'); return; }
+        dire(memoire.ecrire(t) ? 'Correction rechargée. Vérifie qu’elle répond comme avant.' : 'Ton navigateur refuse de garder la correction.');
+        peindre();
+      });
+    },
+  };
+  document.querySelectorAll('[data-affinage]').forEach((box) => ateliers[box.dataset.affinage](box));
 })();

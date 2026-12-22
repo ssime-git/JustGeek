@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { creer, REGLAGES } from '../assets/finetune/moteur.js';
+import { scores } from '../assets/finetune/src/classifieur-simple.mjs';
 
 const lire = (f) => readFileSync(new URL(`../assets/finetune/${f}`, import.meta.url));
 const meta = JSON.parse(lire('modele.json')), d = JSON.parse(lire('donnees.json'));
@@ -47,4 +48,27 @@ test('Trente exemples suffisent à améliorer la validation, et le point de dép
   for (const _ of m.entrainer(lot, REGLAGES[30]));
   assert.equal(juste(m, false), avant);
   assert.ok(juste(m, true) >= avant + 5, `${avant} puis ${juste(m, true)}`);
+});
+
+test('Une correction sauvegardée redonne les mêmes réponses dans un moteur neuf', async () => {
+  const controle = m.noter(d.validation), r = m.sauver({ n: 30, controle });
+  assert.ok(r.byteLength < 130000);
+  const autre = await neuf(), infos = autre.reprendre(r, 6);
+  assert.equal(infos.n, 30);
+  assert.deepEqual(infos.controle, controle);
+  assert.deepEqual(autre.noter(d.validation), controle);
+  assert.deepEqual(autre.noter(d.validation, false), m.noter(d.validation, false));
+});
+
+test('Une sauvegarde étrangère, tronquée ou abîmée est refusée', () => {
+  const r = m.sauver({ n: 30 });
+  assert.throws(() => m.reprendre(new ArrayBuffer(64), 6), /pas une sauvegarde/);
+  assert.throws(() => m.reprendre(new ArrayBuffer(3), 6), /pas une sauvegarde/);
+  assert.throws(() => m.reprendre(r.slice(0, r.byteLength - 4), 6), /incomplète/);
+  const abime = r.slice(0); new Float32Array(abime)[abime.byteLength / 4 - 1] = NaN;
+  assert.throws(() => m.reprendre(abime, 6), /abîmée/);
+});
+
+test('Le programme qui part de zéro obtient les scores publiés au chapitre 6', () => {
+  assert.deepEqual([30, 120, 480].map((n) => scores(n).test), [84, 106, 116]);
 });

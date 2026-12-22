@@ -1,0 +1,17 @@
+<section class="ma-scene af" data-affinage="retrouver" data-calcul="{{ '/assets/finetune/travailleur.js' | relative_url }}" aria-labelledby="ar-titre">
+<p class="ma-titre" id="ar-titre">Sauve ta correction, efface-la, retrouve-la</p>
+<p class="ma-aide">Télécharge le fichier, efface la correction du navigateur, puis recharge-la.</p>
+<div class="ma-corps">
+<p data-present role="status"></p>
+<div class="ma-actions af-sauver">
+<button type="button" data-telecharger>Télécharger</button>
+<button type="button" data-effacer>Effacer du navigateur</button>
+<label class="af-fichier">Recharger un fichier<input type="file" data-fichier></label>
+<button type="button" class="ma-fort" data-verifier>Vérifier ses réponses</button>
+</div>
+<p class="af-etat" data-etat role="status"></p>
+<progress data-avancement max="1" value="0" hidden aria-label="Avancement"></progress>
+</div>
+<noscript><p>Cet atelier a besoin de JavaScript.</p></noscript>
+</section>
+<script src="{{ '/assets/js/affinage.js' | relative_url }}" defer></script>
