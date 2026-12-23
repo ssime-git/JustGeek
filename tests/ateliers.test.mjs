@@ -138,6 +138,7 @@ test('Atelier 7 : l’archive est valide avec les cinq pièces, alerte si une ma
   const box = { querySelector: (s) => elements[s], querySelectorAll: () => boxes };
   run(scriptOf(html), box);
   const htmlOut = () => elements['[data-out]'].innerHTML;
+  assert.doesNotMatch(elements['[data-checks]'].innerHTML, / checked/, 'rien n’est coché d’avance');
   assert.match(htmlOut(), /Archive valide : 4,2 Mo mesurés/);
   const tokenizer = boxes[1], base = boxes[5];
   tokenizer.checked = false; tokenizer.change();
