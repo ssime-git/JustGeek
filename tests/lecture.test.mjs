@@ -34,3 +34,18 @@ test('chapitre 2 : la scène des erreurs reprend les 72 réponses mesurées sans
   assert.deepEqual(lots, attendu);
   assert.deepEqual(Object.entries(lots).map(([nom, l]) => l.filter(([, r]) => r === nom).length), [12, 0, 6, 3, 10, 9]);
 });
+
+test('chapitre 6 : les cinq erreurs à juger sont de vraies erreurs de LoRA, et 13 sur 14 ajoutent quelque chose', () => {
+  const d = JSON.parse(read('_includes/atelier-test.html').match(/const DATA = (\{.*\});/)[1]);
+  const erreurs = d.demandes.map((texte, i) => [texte, d.true[i], d.lora[i]]).filter(([, v, p]) => v !== p)
+    .map(([texte, , p]) => `${texte} → ${d.classes[p]}`);
+  assert.equal(erreurs.length, 14);
+  assert.equal(erreurs.filter((e) => e.endsWith('_set')).length, 13);
+  const bloc = read('assets/js/lecture.js').match(/scene\('gravite'[\s\S]*?\n  \}\)\);/)[0];
+  const cartes = [...bloc.matchAll(/texte: '((?:\\'|[^'])*)', bon: '([^']*)'/g)];
+  assert.equal(cartes.length, 5);
+  for (const [, texte, bon] of cartes) {
+    assert.ok(erreurs.includes(texte.replaceAll("\\'", "'")), texte);
+    assert.equal(bon, texte.endsWith('_set') ? 'Il ajoute quelque chose' : 'Il ne modifie rien');
+  }
+});

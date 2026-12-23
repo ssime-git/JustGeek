@@ -28,7 +28,7 @@
   const q = s => box.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   q('[data-checks]').innerHTML = ITEMS.map(it =>
-    '<label class="jg-check"><input type="checkbox" data-item="' + it.id + '"' + (it.required ? ' checked' : '') + '>' +
+    '<label class="jg-check"><input type="checkbox" data-item="' + it.id + '">' +
     '<span>' + esc(it.label) + '</span>' + (it.size ? '<em>' + it.size + '</em>' : '') + '</label>').join('');
   const boxes = [...box.querySelectorAll('[data-item]')];
   function render() {

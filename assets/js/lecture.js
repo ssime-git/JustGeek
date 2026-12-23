@@ -327,6 +327,27 @@
     fin: n => 'Tu es d’accord avec le jeu de données ' + n + ' fois sur 5. Le cinq mars est classé calendar_query et le six mars datetime_query : là, c’est la règle d’annotation qu’il faut revoir.'
   }));
 
+  scene('cible', s => {
+    const corps = s.querySelector('.ma-jetons'), actions = s.querySelector('.ma-actions');
+    const JETONS = [['Demande', 0], [':', 0], ['réveille-moi', 0], ['à', 0], ['huit', 0], ['heures', 0], ['Classe', 0], [':', 0], ['alarm', 1], ['_set', 1], ['fin', 2]];
+    const boutons = JETONS.map(([t, r]) => bouton(t, r === 2 ? 'ma-fin' : '', e => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      e.currentTarget.setAttribute('aria-pressed', on);
+    }));
+    boutons.forEach(b => b.setAttribute('aria-pressed', 'false'));
+    corps.append(...boutons);
+    verdict(s, 'Clique sur les morceaux, puis vérifie.');
+    actions.append(bouton('Vérifier', 'ma-fort', e => {
+      const pris = role => boutons.filter((b, i) => JETONS[i][1] === role && b.getAttribute('aria-pressed') === 'true').length;
+      if (pris(0)) return verdict(s, 'Tu as gardé un morceau de la question. Le modèle gagnerait des points en la récitant.');
+      if (pris(1) < 2) return verdict(s, 'Il manque une partie de l’étiquette : c’est elle qu’il doit apprendre.');
+      if (!pris(2)) return verdict(s, 'Presque. Sans le marqueur de fin, le modèle n’apprend pas à s’arrêter après l’étiquette.');
+      boutons.forEach((b, i) => { b.disabled = true; if (JETONS[i][1]) b.classList.add('ma-juste'); else b.dataset.ignore = '−100'; });
+      e.currentTarget.disabled = true;
+      verdict(s, 'Exact. Les morceaux marqués −100 seront ignorés dans le calcul de l’erreur.');
+    }));
+  });
+
   /* ===== Chapitre 4 ===== */
 
   scene('echelle', s => {
@@ -419,27 +440,6 @@
     pret();
   });
 
-  scene('cible', s => {
-    const corps = s.querySelector('.ma-jetons'), actions = s.querySelector('.ma-actions');
-    const JETONS = [['Demande', 0], [':', 0], ['réveille-moi', 0], ['à', 0], ['huit', 0], ['heures', 0], ['Classe', 0], [':', 0], ['alarm', 1], ['_set', 1], ['fin', 2]];
-    const boutons = JETONS.map(([t, r]) => bouton(t, r === 2 ? 'ma-fin' : '', e => {
-      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
-      e.currentTarget.setAttribute('aria-pressed', on);
-    }));
-    boutons.forEach(b => b.setAttribute('aria-pressed', 'false'));
-    corps.append(...boutons);
-    verdict(s, 'Clique sur les morceaux, puis vérifie.');
-    actions.append(bouton('Vérifier', 'ma-fort', e => {
-      const pris = role => boutons.filter((b, i) => JETONS[i][1] === role && b.getAttribute('aria-pressed') === 'true').length;
-      if (pris(0)) return verdict(s, 'Tu as gardé un morceau de la question. Le modèle gagnerait des points en la récitant.');
-      if (pris(1) < 2) return verdict(s, 'Il manque une partie de l’étiquette : c’est elle qu’il doit apprendre.');
-      if (!pris(2)) return verdict(s, 'Presque. Sans le marqueur de fin, le modèle n’apprend pas à s’arrêter après l’étiquette.');
-      boutons.forEach((b, i) => { b.disabled = true; if (JETONS[i][1]) b.classList.add('ma-juste'); else b.dataset.ignore = '−100'; });
-      e.currentTarget.disabled = true;
-      verdict(s, 'Exact. Toutes les autres positions reçoivent −100 et PyTorch les ignore.');
-    }));
-  });
-
   /* ===== Chapitre 6 ===== */
 
   scene('paresseux', s => {
@@ -480,6 +480,19 @@
       verdict(s, 'LoRA : 90,7 %. Tu étais à ' + nb(ecart, 1) + ' points. Le test est ouvert : si tu règles encore quelque chose maintenant, il ne prouve plus rien.');
     }));
   });
+
+  // Cinq des 14 erreurs mesurées de Qwen après LoRA (voir atelier-test.html).
+  scene('gravite', s => quiz(s, {
+    choix: ['Il ajoute quelque chose', 'Il ne modifie rien'],
+    cartes: [
+      { texte: 'mon réveil est-il réglé → alarm_set', bon: 'Il ajoute quelque chose', mot: 'Tu voulais vérifier, tu te retrouves avec une alarme de plus.' },
+      { texte: 'préviens-moi quand les inscriptions sont ouvertes → calendar_query', bon: 'Il ne modifie rien', mot: 'Il lit ton agenda. Mais tu attends un rappel qui ne viendra pas.' },
+      { texte: 's\'il vous plaît nettoyer mon calendrier → calendar_set', bon: 'Il ajoute quelque chose', mot: 'Tu voulais vider l’agenda, il y ajoute un événement.' },
+      { texte: 'est-ce l\'anniversaire de quelqu\'un → calendar_set', bon: 'Il ajoute quelque chose', mot: 'Une simple question crée un événement.' },
+      { texte: 'merci de me le rappeler demain → alarm_set', bon: 'Il ajoute quelque chose', mot: 'Une alarme sonnera à la place du rappel attendu dans l’agenda.' }
+    ],
+    fin: n => n + ' sur 5. Aucune de ces erreurs ne supprime quoi que ce soit, mais quatre sur cinq laissent une trace que tu devras effacer.'
+  }));
 
   /* ===== Chapitre 7 ===== */
 
