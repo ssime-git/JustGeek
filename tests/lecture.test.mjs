@@ -23,3 +23,14 @@ test('chaque chapitre charge la feuille et le script des scènes', () => {
   assert.equal(posts.length, 7);
   for (const post of posts) assert.match(post, /^lecture: true$/m);
 });
+
+test('chapitre 2 : la scène des erreurs reprend les 72 réponses mesurées sans exemple', () => {
+  const lots = JSON.parse(read('_includes/scene-erreurs.html').match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]);
+  const mesures = JSON.parse(read('_includes/atelier-consigne.html').match(/const DATA = (\{.*\});/)[1]);
+  const attendu = Object.fromEntries(mesures.classes.map((nom) => [nom, []]));
+  JSON.parse(read('assets/finetune/donnees.json')).validation.forEach(([texte], i) => {
+    attendu[mesures.classes[mesures.true[i]]].push([texte, mesures.classes[mesures.modes[0][i]]]);
+  });
+  assert.deepEqual(lots, attendu);
+  assert.deepEqual(Object.entries(lots).map(([nom, l]) => l.filter(([, r]) => r === nom).length), [12, 0, 6, 3, 10, 9]);
+});

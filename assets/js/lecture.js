@@ -249,6 +249,26 @@
     fin: n => n + ' sur 5. ' + (n === 5 ? 'Tu mesures le modèle, pas ton talent de correcteur.' : 'Chaque réponse rattrapée à la main aurait gonflé le score du modèle.')
   }));
 
+  scene('erreurs', s => {
+    const lots = JSON.parse(s.querySelector('script').textContent), noms = Object.keys(lots), liste = s.querySelector('.ma-cas');
+    const boutons = noms.map(nom => bouton(nom, 'ma-mono', () => {
+      boutons.forEach(b => b.setAttribute('aria-pressed', b.textContent === nom));
+      const rates = lots[nom].filter(([, r]) => r !== nom), compte = {};
+      rates.forEach(([, r]) => { compte[r] = (compte[r] || 0) + 1; });
+      const detail = Object.entries(compte).sort((a, b) => b[1] - a[1]).map(([r, n]) => r + ' (' + n + ')').join(', ');
+      verdict(s, nom + ' : ' + (12 - rates.length) + ' sur 12. ' + (detail ? 'À la place, il répond ' + detail + '.' : 'Aucune erreur.')
+        + (nom === 'alarm_query' ? ' C’est celle qu’il rate à chaque fois.' : ''));
+      liste.replaceChildren(...lots[nom].map(([texte, r]) => {
+        const juste = r === nom, li = make('li', juste ? 'ma-ok' : '');
+        li.append(make('strong', 'ma-etat', juste ? '✓' : '✕'), make('span', '', texte), make('small', '', 'Qwen répond ' + r));
+        return li;
+      }));
+    }));
+    boutons.forEach(b => b.setAttribute('aria-pressed', 'false'));
+    s.querySelector('.ma-actions').append(...boutons);
+    verdict(s, 'Choisis une étiquette.');
+  });
+
   scene('pari', s => {
     const actions = s.querySelector('.ma-actions'), titre = s.querySelector('.ma-titre'), aide = s.querySelector('.ma-aide');
     const lignes = ['Aucun exemple', '2 exemples', '6 exemples'].map(barre);

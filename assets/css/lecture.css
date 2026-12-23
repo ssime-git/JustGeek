@@ -46,6 +46,7 @@ article.blog-post .post-content>p.ft-ouverture::first-letter{float:left;font-fam
 .ma-actions{display:flex;flex-wrap:wrap;gap:10px}
 .ma-scene button.ma-juste:disabled,.ma-scene button.ma-faux:disabled{opacity:1}
 .ma-verdict+.ma-actions{margin-top:1rem}
+.post-content .ma-scene .ma-verdict+.ma-cas{margin-top:1rem}
 .ma-scene [hidden]{display:none!important}
 @keyframes ma-entre{from{opacity:0;transform:translateY(10px)}}
 
